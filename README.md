@@ -3,14 +3,15 @@
 **First-Principles Autonomous *In-Situ* Cryo-Electron Tomography in Pure PyTorch**  
 *From Sculpted Volumetric 3D Gaussian Splatting (`CryoSplat v0.7`) to Sub-5 Å Cellular Structural Biology — Zero RELION, Zero Warp, Zero M.*
 
-[![Full Technical Monograph](https://img.shields.io/badge/Monograph-Technical%20Report-blue)](docs/technical_monograph.md)
+[![Full Technical Monograph](https://img.shields.io/badge/Monograph-Markdown-blue)](docs/technical_monograph.md)
+[![Monograph PDF](https://img.shields.io/badge/Monograph-PDF%20(18%20pp)-b91c1c)](docs/auto-cryoet_technical_monograph.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)](requirements.txt)
 [![Pure PyTorch](https://img.shields.io/badge/Engine-Pure%20PyTorch-EE4C2C)](experiments/sta_sub5_pp7/run_sub5_pp7_l0.py)
 
 Inspired by Ligo Biosciences and OpenAI's *CryoAnalysisBench* / GPT-6.2 Astra paradigm, **`auto-cryoet`** demonstrates that transparent, first-principles PyTorch reconstruction code paired with visual self-critique and strict held-out physics gating transfers from single-particle cryo-EM to the far harder regime of **cellular *in-situ* cryo-electron tomography (cryo-ET)**—catching real deposited-data bugs and reaching **`4.43 Å`** (*in-situ* `4.51 Å` external crystal Map-to-Model FSC) in **`9 min 12 s`** on an Apple Silicon CPU.
 
-> **Read the full monograph:** **[`docs/technical_monograph.md`](docs/technical_monograph.md)** — complete with mathematical derivations (3D-CTF, Grant–Grigorieff dose decay, Klein-4 $V_4$ coset-factored Fourier symmetry, Chen et al. noise substitution), architecture diagrams, failure analysis, and 29 DOI-verified citations.
+> **Read the full monograph:** **[`docs/technical_monograph.md`](docs/technical_monograph.md)** · **[Download Typeset PDF (`18 pp`)](docs/auto-cryoet_technical_monograph.pdf)** — complete with mathematical derivations (3D-CTF, Grant–Grigorieff dose decay, Klein-4 $V_4$ coset-factored Fourier symmetry, Chen et al. noise substitution), architecture diagrams, failure analysis, and 29 DOI-verified citations.
 
 ---
 

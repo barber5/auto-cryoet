@@ -359,13 +359,35 @@ def test_5_ribosome_root_cause(tilts, angles_deg, ctf_rows, manifest):
         print(f"  {name:30s} -> FSC_0.143={r143:5.1f} Å | FSC_0.5={r500:5.1f} Å | fsc(125,94,63,38Å)=({fsc[2]:+.2f},{fsc[3]:+.2f},{fsc[5]:+.2f},{fsc[9]:+.2f})", flush=True)
 
 
+def load_committed_l1_meta():
+    """Load angles and CTFFIND4 rows directly from committed repo metadata (zero .npy required)."""
+    from run_tilt_512_ctf import parse_ctf_and_dose
+    aln = json.loads((TILT_AB_DIR / "alignment_metadata.json").read_text(encoding="utf-8"))
+    params = sorted(aln["per_section_alignment_parameters"], key=lambda p: p["z_index"])
+    angles_deg = np.array([float(p["tilt_angle"]) for p in params], dtype=np.float32)
+    ctf_rows = parse_ctf_and_dose(params)
+    return angles_deg, ctf_rows
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description="Synthetic Nyquist physics unit test + optional experimental L1 diagnostics.")
+    ap.add_argument("--full", action="store_true", help="Also run Tests 2-5 on downloaded L1 experimental tilt stack.")
+    args = ap.parse_args()
     torch.set_num_threads(6)
-    tilts, angles_deg, ctf_rows, manifest = load_l1_tilts_and_meta()
-    test_1_synthetic_phantom(angles_deg, ctf_rows)
-    test_2_thon_rings(tilts, ctf_rows)
-    test_3_and_4_atp_ablation(tilts, angles_deg, ctf_rows, manifest)
-    test_5_ribosome_root_cause(tilts, angles_deg, ctf_rows, manifest)
+
+    l1_npy = STA_DIR / "aligned_tilts_pos_35x2048x2048.npy"
+    if args.full or l1_npy.exists():
+        tilts, angles_deg, ctf_rows, manifest = load_l1_tilts_and_meta()
+        test_1_synthetic_phantom(angles_deg, ctf_rows)
+        if args.full:
+            test_2_thon_rings(tilts, ctf_rows)
+            test_3_and_4_atp_ablation(tilts, angles_deg, ctf_rows, manifest)
+            test_5_ribosome_root_cause(tilts, angles_deg, ctf_rows, manifest)
+    else:
+        angles_deg, ctf_rows = load_committed_l1_meta()
+        test_1_synthetic_phantom(angles_deg, ctf_rows)
+        print("\n  [info] Synthetic Nyquist unit test passed standalone. Pass --full after running experiments/sta_l1/fetch_l1_tilts.py to run Tests 2-5.")
 
 
 if __name__ == "__main__":

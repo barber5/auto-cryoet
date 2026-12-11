@@ -36,9 +36,9 @@ ARCHITECTURE_SVG = """
   </defs>
 
   <!-- Top Banner Input -->
-  <rect x="190" y="10" width="580" height="44" rx="7" fill="#0f2942" filter="url(#shadow)"/>
-  <text x="480" y="29" text-anchor="middle" fill="#ffffff" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="12.5" font-weight="700">Open CZI CryoET Data Portal Inputs (Datasets 10301, 10440, 10455)</text>
-  <text x="480" y="45" text-anchor="middle" fill="#bae6fd" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10">Pure-PyTorch Numerical Physics · Zero RELION · Zero Warp · Zero M · Post-Hoc PDB Validation (4UG0, 6ZPO, 1DWN)</text>
+  <rect x="145" y="10" width="670" height="44" rx="7" fill="#0f2942" filter="url(#shadow)"/>
+  <text x="480" y="29" text-anchor="middle" fill="#ffffff" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="12.2" font-weight="700">CZI CryoET Portal Inputs: Public Tilts + Portal Alignments &amp; Starting Poses (10301, 10440, 10455)</text>
+  <text x="480" y="45" text-anchor="middle" fill="#bae6fd" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.8">Pure-PyTorch Local Solvers (Zero Local RELION/Warp/M) · Portal IMOD/AreTomo3 &amp; Picks · External PDBs (4UG0, 6ZPO, 1DWN)</text>
 
   <!-- Fan-out connectors -->
   <path d="M 480 54 L 480 72 M 120 72 L 840 72" stroke="#334155" stroke-width="1.5" fill="none"/>
@@ -69,11 +69,11 @@ ARCHITECTURE_SVG = """
   <path d="M 120 308 L 120 340" stroke="#0e7490" stroke-width="1.5" marker-end="url(#arr-teal)"/>
 
   <rect x="26" y="344" width="188" height="84" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3"/>
-  <text x="120" y="362" text-anchor="middle" fill="#155e75" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.5" font-weight="700">Verified Outcome</text>
-  <text x="120" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="600">cell_10301: 30.17 dB (+5.14)</text>
-  <text x="120" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="600">lysate_10440: 39.29 dB (+5.37)</text>
-  <text x="120" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5">rawtilt_10301: 31.06 dB</text>
-  <text x="120" y="421" text-anchor="middle" fill="#475569" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.7">r = 0.986–0.992 · Zero cloudiness</text>
+  <text x="120" y="362" text-anchor="middle" fill="#155e75" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.5" font-weight="700">Post-Pruning Rescore</text>
+  <text x="120" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4" font-weight="600">cell_10301: +3.50 dB raw</text>
+  <text x="120" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4" font-weight="600">lysate_10440: +8.69 dB raw</text>
+  <text x="120" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4">rawtilt_10301: r = 0.9876</text>
+  <text x="120" y="421" text-anchor="middle" fill="#475569" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.6">Volumetric fit separate from AO</text>
 
   <!-- ═══ TIER 2 ═══ -->
   <rect x="254" y="92" width="212" height="350" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
@@ -90,18 +90,18 @@ ARCHITECTURE_SVG = """
   <path d="M 360 210 L 360 242" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
 
   <rect x="266" y="246" width="188" height="62" rx="6" fill="#fefce8" stroke="#eab308" stroke-width="1"/>
-  <text x="360" y="264" text-anchor="middle" fill="#854d0e" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10" font-weight="700">Astra Held-Out Gate</text>
-  <text x="360" y="280" text-anchor="middle" fill="#713f12" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.2">4 Untouched Tilts [2,11,23,32]</text>
+  <text x="360" y="264" text-anchor="middle" fill="#854d0e" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10" font-weight="700">Validation Tilt Gate</text>
+  <text x="360" y="280" text-anchor="middle" fill="#713f12" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.1">4 Train-Excluded Tilts [2,11,23,32]</text>
   <text x="360" y="294" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">Rejected H2 Z-CTF (±0.0002)</text>
 
   <path d="M 360 308 L 360 340" stroke="#0e7490" stroke-width="1.5" marker-end="url(#arr-teal)"/>
 
   <rect x="266" y="344" width="188" height="84" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3"/>
-  <text x="360" y="362" text-anchor="middle" fill="#155e75" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.5" font-weight="700">Winner: p2a_shift</text>
-  <text x="360" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="600">Mem CNR +1.87 (beats 35t WBP)</text>
-  <text x="360" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="600">Ribo Z/X = 0.91 (vs 0.67 WBP)</text>
-  <text x="360" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5">100% Ribo Hit (SNR +0.652)</text>
-  <text x="360" y="421" text-anchor="middle" fill="#475569" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.7">Feeds seamless rawtilt_10301</text>
+  <text x="360" y="362" text-anchor="middle" fill="#155e75" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.4" font-weight="700">Top 3DGS: p2a_shift</text>
+  <text x="360" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4" font-weight="600">p2a_shift 4.955 vs H1c 5.058</text>
+  <text x="360" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4">Mem CNR +1.87 · Ribo Z/X 0.91</text>
+  <text x="360" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4">8/8 Annotated Box Contrast</text>
+  <text x="360" y="421" text-anchor="middle" fill="#475569" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.6">WBP keeps Mem AUC 0.895</text>
 
   <!-- Dashed feed from Tier 2 Outcome back to Tier 1 -->
   <path d="M 266 392 L 218 392" stroke="#0891b2" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-teal)"/>
@@ -121,18 +121,18 @@ ARCHITECTURE_SVG = """
   <path d="M 600 210 L 600 242" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
 
   <rect x="506" y="246" width="188" height="62" rx="6" fill="#fefce8" stroke="#eab308" stroke-width="1"/>
-  <text x="600" y="264" text-anchor="middle" fill="#854d0e" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10" font-weight="700">Gold-Standard Half-Set Gate</text>
-  <text x="600" y="280" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">Caught −70.6 Å Ribo X-Bug</text>
-  <text x="600" y="294" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">Repaired 12,015 Å CTF &amp; Drift</text>
+  <text x="600" y="264" text-anchor="middle" fill="#854d0e" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10" font-weight="700">Half-Map + PDB Gate</text>
+  <text x="600" y="280" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">−70.6 Å Ribo X-Offset</text>
+  <text x="600" y="294" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">CTF &amp; ±17 Å Motion Residuals</text>
 
   <path d="M 600 308 L 600 340" stroke="#0e7490" stroke-width="1.5" marker-end="url(#arr-teal)"/>
 
   <rect x="506" y="344" width="188" height="84" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.3"/>
   <text x="600" y="362" text-anchor="middle" fill="#155e75" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.5" font-weight="700">CZI 10301 Eukaryotic Maps</text>
-  <text x="600" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="600">80S Ribo: 15.3 Å (5 Thon lobes)</text>
-  <text x="600" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5">4UG0: r = +0.826 (18.3 Å)</text>
-  <text x="600" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="600">ATP Dimer + Crista: 20.0 Å</text>
-  <text x="600" y="421" text-anchor="middle" fill="#475569" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.7">C2-Z verified (1,608 ASUs)</text>
+  <text x="600" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4" font-weight="600">80S Ribo: 15.27 Å (5 Thon lobes)</text>
+  <text x="600" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4">4UG0: r = +0.826 (18.32 Å)</text>
+  <text x="600" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.3" font-weight="600">ATP: 24.87 Å 1st / 19.98 Å 2nd</text>
+  <text x="600" y="421" text-anchor="middle" fill="#475569" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.6">C2-Z verified (1,608 ASUs)</text>
 
   <!-- ═══ TIER 4 ═══ -->
   <rect x="734" y="92" width="212" height="350" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
@@ -141,28 +141,28 @@ ARCHITECTURE_SVG = """
   <text x="840" y="112" text-anchor="middle" fill="#ffffff" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="11.5" font-weight="700">TIER 4 · Sub-5 Å (1.50 Å)</text>
 
   <rect x="746" y="138" width="188" height="72" rx="6" fill="#ffffff" stroke="#14b8a6" stroke-width="1" filter="url(#shadow)"/>
-  <text x="840" y="156" text-anchor="middle" fill="#134e4a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.5" font-weight="700">Zero-Warp Klein-4 Mini-M</text>
-  <text x="840" y="172" text-anchor="middle" fill="#334155" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5">Raw Falcon 4i + AreTomo3 16-Pt</text>
-  <text x="840" y="186" text-anchor="middle" fill="#334155" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5">Pre-Div Klein-4 (V4) Fourier I1</text>
-  <text x="840" y="200" text-anchor="middle" fill="#334155" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5">4 Monotonic L0 Mini-M Rounds</text>
+  <text x="840" y="156" text-anchor="middle" fill="#134e4a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.4" font-weight="700">Zero-Warp Klein-4 Mini-M</text>
+  <text x="840" y="172" text-anchor="middle" fill="#334155" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4">Raw Falcon 4i + AreTomo3 16-Pt</text>
+  <text x="840" y="186" text-anchor="middle" fill="#334155" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4">Pre-Div Klein-4 (V4 &lt; I1) Sym</text>
+  <text x="840" y="200" text-anchor="middle" fill="#334155" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.4">4 Local L0 Mini-M Rounds</text>
 
   <path d="M 840 210 L 840 242" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
 
   <rect x="746" y="246" width="188" height="62" rx="6" fill="#fefce8" stroke="#eab308" stroke-width="1"/>
-  <text x="840" y="264" text-anchor="middle" fill="#854d0e" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10" font-weight="700">Gold-Standard + 1DWN Gate</text>
-  <text x="840" y="280" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">Solved 85% Missing-Cone Drop</text>
-  <text x="840" y="294" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">Caught +450 Å Early-Tilt Bias</text>
+  <text x="840" y="264" text-anchor="middle" fill="#854d0e" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10" font-weight="700">Controls + 1DWN Gate</text>
+  <text x="840" y="280" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">Shuffle Control: 20.50 Å (−0.026)</text>
+  <text x="840" y="294" text-anchor="middle" fill="#b45309" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9" font-weight="600">Sym-Only 1DWN: 4.48 / 8.60 Å</text>
 
   <path d="M 840 308 L 840 340" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
 
   <rect x="746" y="344" width="188" height="84" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
-  <text x="840" y="362" text-anchor="middle" fill="#115e59" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.5" font-weight="700">CZI 10455 PP7 Capsid</text>
-  <text x="840" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.8" font-weight="700">4.43 Å Chen · 4.50 Å Shell</text>
-  <text x="840" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="700">4.51 Å vs 1DWN (25.89 Å mir)</text>
-  <text x="840" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.3">β-Sheet 4.7 Å Peak (+0.274)</text>
-  <text x="840" y="421" text-anchor="middle" fill="#134e4a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.7">41,580 ASUs · 9 min 12 s CPU</text>
+  <text x="840" y="362" text-anchor="middle" fill="#115e59" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="10.4" font-weight="700">CZI 10455 PP7 Capsid</text>
+  <text x="840" y="378" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.5" font-weight="700">6.90 → 4.501 Å Shell</text>
+  <text x="840" y="393" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.3" font-weight="700">4.435 Å Chen · 6.34/4.56 Box</text>
+  <text x="840" y="408" text-anchor="middle" fill="#0f172a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="9.1">4.7 Å Band Peak (+0.274 Chen)</text>
+  <text x="840" y="421" text-anchor="middle" fill="#134e4a" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="8.6">41,580 ASUs · 9m 12s L0 CPU</text>
 </svg>
-<figcaption><strong>Architecture Overview:</strong> Unified four-tier autonomous pure-PyTorch cryo-ET program spanning interactive whole-cell 3D Gaussian splatting (Tier 1) and ab-initio 2D-tilt cellular reconstruction (Tier 2) through eukaryotic sub-tilt averaging (Tier 3) and sub-5 Å in-situ secondary-structure resolution (Tier 4), governed at every stage by strict held-out Astra physics gates.</figcaption>
+<figcaption><strong>Architecture Overview:</strong> Unified four-tier pure-PyTorch cryo-ET program spanning interactive whole-cell 3D Gaussian splatting (Tier 1) and 2D-tilt cellular reconstruction (Tier 2) through eukaryotic sub-tilt averaging (Tier 3) and sub-5 Å local sub-tilt refinement (Tier 4), evaluated with explicit multi-mask FSCs, orientation-shuffle negative controls, and external atomic structures.</figcaption>
 </figure>
 """
 
@@ -271,7 +271,7 @@ DISPLAY_EQUATIONS = [
           <mtext>diag</mtext><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.3em"/>
           <mtext>diag</mtext><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.3em"/>
           <mtext>diag</mtext><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">}</mo>
-          <mo>⊴</mo><msub><mi>I</mi><mn>1</mn></msub><mo>,</mo>
+          <mo>&lt;</mo><msub><mi>I</mi><mn>1</mn></msub><mo>,</mo>
         </math><span class="eq-num">(9)</span></div>""",
     ),
     # Eq 10: Right-coset partition
@@ -361,7 +361,10 @@ def latex_inline_to_html(expr: str) -> str:
         r'C_{\text{ref}}': '<i>C</i><sub>ref</sub>',
         r'\tau(k)': '&tau;(<i>k</i>)',
         r'W_2(\mathbf{k}) + \tau': '<i>W</i><sub>2</sub>(<b>k</b>) + &tau;',
-        r'V_4 \trianglelefteq I_1': '<i>V</i><sub>4</sub> &unlhd; <i>I</i><sub>1</sub>',
+        r'V_4 \trianglelefteq I_1': '<i>V</i><sub>4</sub> &lt; <i>I</i><sub>1</sub>',
+        r'V_4 < I_1': '<i>V</i><sub>4</sub> &lt; <i>I</i><sub>1</sub>',
+        r'I_1 \cong A_5': '<i>I</i><sub>1</sub> &cong; <i>A</i><sub>5</sub>',
+        r'A_5': '<i>A</i><sub>5</sub>',
         r'C_2': '<i>C</i><sub>2</sub>',
     }
     if s in exact_map:
@@ -401,7 +404,8 @@ def format_inline(text: str) -> str:
         return stash(f'<a href="{html.escape(url)}">{lbl}</a>')
     text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', repl_link, text)
 
-    # 4. Escape HTML chars in remaining plain text
+    # 4. Escape HTML chars in remaining plain text & unescape markdown \_
+    text = text.replace(r'\_', '_')
     text = html.escape(text)
 
     # 5. Bold + Italic, Bold, Italic
@@ -481,12 +485,12 @@ def parse_monograph(md: str) -> tuple[str, str]:
                     meta_lines.append(lines[i].strip())
                 i += 1
             out.append('<header class="masthead">')
-            out.append('<div class="kicker">TECHNICAL MONOGRAPH &middot; COMPUTATIONAL STRUCTURAL BIOLOGY &amp; AUTONOMOUS SCIENTIFIC COMPUTING</div>')
+            out.append('<div class="kicker">TECHNICAL MONOGRAPH &middot; COMPUTATIONAL STRUCTURAL BIOLOGY &amp; INSPECTABLE SCIENTIFIC COMPUTING</div>')
             out.append(f'<h1>{format_inline(title_text)}</h1>')
             out.append('<div class="meta-bar">')
             out.append('<span><strong>Author:</strong> Rick Barber</span> &middot; ')
             out.append('<span><strong>Repository:</strong> <a href="https://github.com/barber5/auto-cryoet">github.com/barber5/auto-cryoet</a></span> &middot; ')
-            out.append('<span><strong>Date:</strong> December 2026</span>')
+            out.append('<span><strong>Date:</strong> December 2026 (Rev. 2)</span>')
             out.append('</div>')
             out.append('<div class="meta-sub">')
             out.append('<span><strong>CZI CryoET Datasets:</strong> <code>10301</code>, <code>10440</code>, <code>10455</code></span> &nbsp;|&nbsp; ')
@@ -495,10 +499,10 @@ def parse_monograph(md: str) -> tuple[str, str]:
             # KPI Highlight Strip
             out.append("""
             <div class="kpi-grid">
-              <div class="kpi"><div class="kpi-val">+5.37 dB</div><div class="kpi-lbl">Tier 1 · CryoSplat v0.7 AO<br/>39.29 dB · r = 0.992</div></div>
-              <div class="kpi"><div class="kpi-val">0.91 Z/X</div><div class="kpi-lbl">Tier 2 · Ab-Initio 2D-Tilt<br/>Mem CNR +1.87 (&gt; 35t WBP)</div></div>
-              <div class="kpi"><div class="kpi-val">15.3 Å</div><div class="kpi-lbl">Tier 3 · In-Situ 80S Ribo<br/>5 Thon lobes · 4UG0 r = +0.83</div></div>
-              <div class="kpi kpi-hi"><div class="kpi-val">4.43 Å</div><div class="kpi-lbl">Tier 4 · In-Situ PP7 Capsid<br/>4.51 Å vs 1DWN · 9m 12s CPU</div></div>
+              <div class="kpi"><div class="kpi-val">+3.5–8.7 dB</div><div class="kpi-lbl">Tier 1 · CryoSplat v0.7<br/>Post-pruning payload vs v0.6</div></div>
+              <div class="kpi"><div class="kpi-val">0.91 Z/X</div><div class="kpi-lbl">Tier 2 · 3DGS p2a_shift<br/>Mem CNR +1.87 · H1c 5.058</div></div>
+              <div class="kpi"><div class="kpi-val">15.3 / 24.9 Å</div><div class="kpi-lbl">Tier 3 · 80S &amp; ATP Dimer<br/>ATP 2nd lobe 20.0 Å · 4UG0 0.83</div></div>
+              <div class="kpi kpi-hi"><div class="kpi-val">6.90 → 4.50 Å</div><div class="kpi-lbl">Tier 4 · PP7 Shell (4.435 Chen)<br/>4.48 / 8.60 Å vs 1DWN · Shuf 20.5 Å</div></div>
             </div>
             """)
             out.append('</header>')
@@ -662,7 +666,7 @@ CSS = """
   size: letter;
   margin: 0.72in 0.72in 0.78in 0.72in;
   @top-left {
-    content: "FIRST-PRINCIPLES AUTONOMOUS IN-SITU CRYO-ET";
+    content: "DIRECT PURE-PYTORCH SUB-TILT CRYO-ET";
     font-family: -apple-system, "Helvetica Neue", sans-serif;
     font-size: 7.2pt;
     letter-spacing: 0.06em;
@@ -731,11 +735,11 @@ a { color: #0e7490; text-decoration: none; }
 }
 .masthead h1 {
   font-family: "STIX Two Text", "Charter", Georgia, serif;
-  font-size: 17.4pt;
-  line-height: 1.2;
+  font-size: 15.6pt;
+  line-height: 1.18;
   font-weight: 700;
   color: #0f172a;
-  margin: 0 0 6pt 0;
+  margin: 0 0 5pt 0;
 }
 .meta-bar {
   font-family: -apple-system, "Helvetica Neue", sans-serif;
@@ -807,9 +811,9 @@ a { color: #0e7490; text-decoration: none; }
   margin-bottom: 3.5pt;
 }
 .abstract-box p, .abstract-box li {
-  font-size: 8.4pt;
-  line-height: 1.33;
-  margin-bottom: 3.5pt;
+  font-size: 8.15pt;
+  line-height: 1.3;
+  margin-bottom: 3pt;
 }
 .abstract-box ol { margin: 3pt 0 4pt 14pt; padding: 0; }
 .abstract-box li { margin-bottom: 2.5pt; }

@@ -180,7 +180,7 @@ def global_dock_atomic_model(
     so3_list = fibonacci_so3_grid(n_views=42, n_spins=8)  # 336 orientations (~20 deg)
 
     best_by_hand = {}
-    hand_list = [("original", solved_vol)] if make_c2_dimer else [("original", solved_vol), ("mirror_Z", solved_vol[::-1, :, :].copy())]
+    hand_list = [("original", solved_vol), ("mirror_Z", solved_vol[::-1, :, :].copy())]
     for hand_label, hand_vol in hand_list:
         # Downsample solved map cleanly to B_c^3
         v_masked = np.maximum(hand_vol * sph, 0.0)

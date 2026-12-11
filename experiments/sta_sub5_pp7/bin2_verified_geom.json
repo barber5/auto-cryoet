@@ -1,0 +1,26 @@
+{
+  "mode": {
+    "tilt_axis": "y",
+    "tilt_sign": 1.0,
+    "use_R_T": false,
+    "shift_sign": 1.0,
+    "shift_order": "after"
+  },
+  "polarity": -1.0,
+  "rot2d_sign": 1.0,
+  "rot_T": false,
+  "sym_name": "I1",
+  "sym_scores": {
+    "identity": 0.016,
+    "I1": 0.0195,
+    "I2": 0.0166,
+    "I3": 0.016,
+    "I4": 0.016
+  },
+  "ctf_tag": "CTFFIND_z-1",
+  "z_sign": -1.0,
+  "use_meta_ctf": true,
+  "bin2_fsc_0143_a": 10.798,
+  "bin2_fsc_0500_a": 17.009,
+  "bin2_fsc_at_nyquist_6p3a": -0.0295
+}

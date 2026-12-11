@@ -1,0 +1,814 @@
+{
+  "dataset": "CZI 10455 / 25aug25a_Position_101 (PP7 VLP in E. coli)",
+  "annotation_id": "101",
+  "num_particles": 693,
+  "symmetry": "I1 (60-fold icosahedral)",
+  "effective_asymmetric_units": 41580,
+  "pixel_a": 1.5,
+  "nyquist_a": 3.0,
+  "box_px": 256,
+  "tilts_used": 15,
+  "ctf_source": "ThonFit_z-1",
+  "df_global_offset_a": 0.0,
+  "z_sign": -1.0,
+  "dose_scale": 1.0,
+  "shell_fsc_0143_a": 4.501,
+  "shell_fsc_0500_a": 7.921,
+  "chen_solvent_fsc_0143_a": 4.435,
+  "chen_solvent_fsc_0500_a": 7.729,
+  "history": [
+    {
+      "stage": "l0_baseline",
+      "init": "bin2_shifts",
+      "fsc_0143_a": 6.37,
+      "fsc_0500_a": 7.974,
+      "hi_fsc": 0.1783
+    },
+    {
+      "stage": "round_1",
+      "accepted": true,
+      "fsc_0143_a": 5.194,
+      "fsc_0500_a": 7.926,
+      "hi_fsc": 0.2784
+    },
+    {
+      "stage": "round_2",
+      "accepted": true,
+      "fsc_0143_a": 5.083,
+      "fsc_0500_a": 7.914,
+      "hi_fsc": 0.3054
+    },
+    {
+      "stage": "round_3",
+      "accepted": true,
+      "fsc_0143_a": 5.083,
+      "fsc_0500_a": 7.887,
+      "hi_fsc": 0.3208
+    },
+    {
+      "stage": "round_4",
+      "accepted": true,
+      "fsc_0143_a": 4.501,
+      "fsc_0500_a": 7.921,
+      "hi_fsc": 0.3177
+    }
+  ],
+  "fsc_curve": [
+    {
+      "inv_a": 0.0026,
+      "res_a": 384.0,
+      "fsc_shell": 1.0,
+      "fsc_chen_solvent": 1.0
+    },
+    {
+      "inv_a": 0.00521,
+      "res_a": 192.0,
+      "fsc_shell": 1.0,
+      "fsc_chen_solvent": 0.9999
+    },
+    {
+      "inv_a": 0.00781,
+      "res_a": 128.0,
+      "fsc_shell": 0.9993,
+      "fsc_chen_solvent": 0.998
+    },
+    {
+      "inv_a": 0.01042,
+      "res_a": 96.0,
+      "fsc_shell": 0.9991,
+      "fsc_chen_solvent": 0.9988
+    },
+    {
+      "inv_a": 0.01302,
+      "res_a": 76.8,
+      "fsc_shell": 0.9986,
+      "fsc_chen_solvent": 0.9984
+    },
+    {
+      "inv_a": 0.01562,
+      "res_a": 64.0,
+      "fsc_shell": 0.9994,
+      "fsc_chen_solvent": 0.9994
+    },
+    {
+      "inv_a": 0.01823,
+      "res_a": 54.86,
+      "fsc_shell": 0.9982,
+      "fsc_chen_solvent": 0.9978
+    },
+    {
+      "inv_a": 0.02083,
+      "res_a": 48.0,
+      "fsc_shell": 0.9987,
+      "fsc_chen_solvent": 0.9969
+    },
+    {
+      "inv_a": 0.02344,
+      "res_a": 42.67,
+      "fsc_shell": 0.9977,
+      "fsc_chen_solvent": 0.997
+    },
+    {
+      "inv_a": 0.02604,
+      "res_a": 38.4,
+      "fsc_shell": 0.9991,
+      "fsc_chen_solvent": 0.9978
+    },
+    {
+      "inv_a": 0.02865,
+      "res_a": 34.91,
+      "fsc_shell": 0.999,
+      "fsc_chen_solvent": 0.9988
+    },
+    {
+      "inv_a": 0.03125,
+      "res_a": 32.0,
+      "fsc_shell": 0.9966,
+      "fsc_chen_solvent": 0.9948
+    },
+    {
+      "inv_a": 0.03385,
+      "res_a": 29.54,
+      "fsc_shell": 0.9967,
+      "fsc_chen_solvent": 0.9975
+    },
+    {
+      "inv_a": 0.03646,
+      "res_a": 27.43,
+      "fsc_shell": 0.9911,
+      "fsc_chen_solvent": 0.9929
+    },
+    {
+      "inv_a": 0.03906,
+      "res_a": 25.6,
+      "fsc_shell": 0.9881,
+      "fsc_chen_solvent": 0.9897
+    },
+    {
+      "inv_a": 0.04167,
+      "res_a": 24.0,
+      "fsc_shell": 0.9609,
+      "fsc_chen_solvent": 0.9813
+    },
+    {
+      "inv_a": 0.04427,
+      "res_a": 22.59,
+      "fsc_shell": 0.9196,
+      "fsc_chen_solvent": 0.9564
+    },
+    {
+      "inv_a": 0.04688,
+      "res_a": 21.33,
+      "fsc_shell": 0.9733,
+      "fsc_chen_solvent": 0.9835
+    },
+    {
+      "inv_a": 0.04948,
+      "res_a": 20.21,
+      "fsc_shell": 0.9775,
+      "fsc_chen_solvent": 0.9839
+    },
+    {
+      "inv_a": 0.05208,
+      "res_a": 19.2,
+      "fsc_shell": 0.9819,
+      "fsc_chen_solvent": 0.9834
+    },
+    {
+      "inv_a": 0.05469,
+      "res_a": 18.29,
+      "fsc_shell": 0.9584,
+      "fsc_chen_solvent": 0.9739
+    },
+    {
+      "inv_a": 0.05729,
+      "res_a": 17.45,
+      "fsc_shell": 0.9565,
+      "fsc_chen_solvent": 0.9747
+    },
+    {
+      "inv_a": 0.0599,
+      "res_a": 16.7,
+      "fsc_shell": 0.9391,
+      "fsc_chen_solvent": 0.9622
+    },
+    {
+      "inv_a": 0.0625,
+      "res_a": 16.0,
+      "fsc_shell": 0.9418,
+      "fsc_chen_solvent": 0.9605
+    },
+    {
+      "inv_a": 0.0651,
+      "res_a": 15.36,
+      "fsc_shell": 0.968,
+      "fsc_chen_solvent": 0.9755
+    },
+    {
+      "inv_a": 0.06771,
+      "res_a": 14.77,
+      "fsc_shell": 0.9737,
+      "fsc_chen_solvent": 0.9808
+    },
+    {
+      "inv_a": 0.07031,
+      "res_a": 14.22,
+      "fsc_shell": 0.9611,
+      "fsc_chen_solvent": 0.9711
+    },
+    {
+      "inv_a": 0.07292,
+      "res_a": 13.71,
+      "fsc_shell": 0.9193,
+      "fsc_chen_solvent": 0.9574
+    },
+    {
+      "inv_a": 0.07552,
+      "res_a": 13.24,
+      "fsc_shell": 0.9065,
+      "fsc_chen_solvent": 0.9459
+    },
+    {
+      "inv_a": 0.07812,
+      "res_a": 12.8,
+      "fsc_shell": 0.9545,
+      "fsc_chen_solvent": 0.9661
+    },
+    {
+      "inv_a": 0.08073,
+      "res_a": 12.39,
+      "fsc_shell": 0.9499,
+      "fsc_chen_solvent": 0.9649
+    },
+    {
+      "inv_a": 0.08333,
+      "res_a": 12.0,
+      "fsc_shell": 0.9243,
+      "fsc_chen_solvent": 0.9479
+    },
+    {
+      "inv_a": 0.08594,
+      "res_a": 11.64,
+      "fsc_shell": 0.8844,
+      "fsc_chen_solvent": 0.9277
+    },
+    {
+      "inv_a": 0.08854,
+      "res_a": 11.29,
+      "fsc_shell": 0.8955,
+      "fsc_chen_solvent": 0.9339
+    },
+    {
+      "inv_a": 0.09115,
+      "res_a": 10.97,
+      "fsc_shell": 0.921,
+      "fsc_chen_solvent": 0.946
+    },
+    {
+      "inv_a": 0.09375,
+      "res_a": 10.67,
+      "fsc_shell": 0.8768,
+      "fsc_chen_solvent": 0.9205
+    },
+    {
+      "inv_a": 0.09635,
+      "res_a": 10.38,
+      "fsc_shell": 0.8306,
+      "fsc_chen_solvent": 0.8996
+    },
+    {
+      "inv_a": 0.09896,
+      "res_a": 10.11,
+      "fsc_shell": 0.8584,
+      "fsc_chen_solvent": 0.9155
+    },
+    {
+      "inv_a": 0.10156,
+      "res_a": 9.85,
+      "fsc_shell": 0.8397,
+      "fsc_chen_solvent": 0.8893
+    },
+    {
+      "inv_a": 0.10417,
+      "res_a": 9.6,
+      "fsc_shell": 0.723,
+      "fsc_chen_solvent": 0.8047
+    },
+    {
+      "inv_a": 0.10677,
+      "res_a": 9.37,
+      "fsc_shell": 0.7916,
+      "fsc_chen_solvent": 0.854
+    },
+    {
+      "inv_a": 0.10938,
+      "res_a": 9.14,
+      "fsc_shell": 0.7944,
+      "fsc_chen_solvent": 0.8412
+    },
+    {
+      "inv_a": 0.11198,
+      "res_a": 8.93,
+      "fsc_shell": 0.7357,
+      "fsc_chen_solvent": 0.8146
+    },
+    {
+      "inv_a": 0.11458,
+      "res_a": 8.73,
+      "fsc_shell": 0.693,
+      "fsc_chen_solvent": 0.7852
+    },
+    {
+      "inv_a": 0.11719,
+      "res_a": 8.53,
+      "fsc_shell": 0.6475,
+      "fsc_chen_solvent": 0.7549
+    },
+    {
+      "inv_a": 0.11979,
+      "res_a": 8.35,
+      "fsc_shell": 0.6227,
+      "fsc_chen_solvent": 0.7147
+    },
+    {
+      "inv_a": 0.1224,
+      "res_a": 8.17,
+      "fsc_shell": 0.6745,
+      "fsc_chen_solvent": 0.7428
+    },
+    {
+      "inv_a": 0.125,
+      "res_a": 8.0,
+      "fsc_shell": 0.5966,
+      "fsc_chen_solvent": 0.6501
+    },
+    {
+      "inv_a": 0.1276,
+      "res_a": 7.84,
+      "fsc_shell": 0.3946,
+      "fsc_chen_solvent": 0.506
+    },
+    {
+      "inv_a": 0.13021,
+      "res_a": 7.68,
+      "fsc_shell": 0.4287,
+      "fsc_chen_solvent": 0.4972
+    },
+    {
+      "inv_a": 0.13281,
+      "res_a": 7.53,
+      "fsc_shell": 0.4972,
+      "fsc_chen_solvent": 0.5782
+    },
+    {
+      "inv_a": 0.13542,
+      "res_a": 7.38,
+      "fsc_shell": 0.4901,
+      "fsc_chen_solvent": 0.6199
+    },
+    {
+      "inv_a": 0.13802,
+      "res_a": 7.25,
+      "fsc_shell": 0.4808,
+      "fsc_chen_solvent": 0.5881
+    },
+    {
+      "inv_a": 0.14062,
+      "res_a": 7.11,
+      "fsc_shell": 0.4792,
+      "fsc_chen_solvent": 0.5866
+    },
+    {
+      "inv_a": 0.14323,
+      "res_a": 6.98,
+      "fsc_shell": 0.5188,
+      "fsc_chen_solvent": 0.6141
+    },
+    {
+      "inv_a": 0.14583,
+      "res_a": 6.86,
+      "fsc_shell": 0.4903,
+      "fsc_chen_solvent": 0.5863
+    },
+    {
+      "inv_a": 0.14844,
+      "res_a": 6.74,
+      "fsc_shell": 0.4833,
+      "fsc_chen_solvent": 0.5946
+    },
+    {
+      "inv_a": 0.15104,
+      "res_a": 6.62,
+      "fsc_shell": 0.4376,
+      "fsc_chen_solvent": 0.562
+    },
+    {
+      "inv_a": 0.15365,
+      "res_a": 6.51,
+      "fsc_shell": 0.3824,
+      "fsc_chen_solvent": 0.4754
+    },
+    {
+      "inv_a": 0.15625,
+      "res_a": 6.4,
+      "fsc_shell": 0.3015,
+      "fsc_chen_solvent": 0.383
+    },
+    {
+      "inv_a": 0.15885,
+      "res_a": 6.3,
+      "fsc_shell": 0.2292,
+      "fsc_chen_solvent": 0.3774
+    },
+    {
+      "inv_a": 0.16146,
+      "res_a": 6.19,
+      "fsc_shell": 0.3791,
+      "fsc_chen_solvent": 0.495
+    },
+    {
+      "inv_a": 0.16406,
+      "res_a": 6.1,
+      "fsc_shell": 0.3442,
+      "fsc_chen_solvent": 0.454
+    },
+    {
+      "inv_a": 0.16667,
+      "res_a": 6.0,
+      "fsc_shell": 0.317,
+      "fsc_chen_solvent": 0.3693
+    },
+    {
+      "inv_a": 0.16927,
+      "res_a": 5.91,
+      "fsc_shell": 0.3118,
+      "fsc_chen_solvent": 0.3996
+    },
+    {
+      "inv_a": 0.17188,
+      "res_a": 5.82,
+      "fsc_shell": 0.3163,
+      "fsc_chen_solvent": 0.4437
+    },
+    {
+      "inv_a": 0.17448,
+      "res_a": 5.73,
+      "fsc_shell": 0.2973,
+      "fsc_chen_solvent": 0.3833
+    },
+    {
+      "inv_a": 0.17708,
+      "res_a": 5.65,
+      "fsc_shell": 0.2452,
+      "fsc_chen_solvent": 0.2912
+    },
+    {
+      "inv_a": 0.17969,
+      "res_a": 5.57,
+      "fsc_shell": 0.2132,
+      "fsc_chen_solvent": 0.2908
+    },
+    {
+      "inv_a": 0.18229,
+      "res_a": 5.49,
+      "fsc_shell": 0.2597,
+      "fsc_chen_solvent": 0.3306
+    },
+    {
+      "inv_a": 0.1849,
+      "res_a": 5.41,
+      "fsc_shell": 0.3054,
+      "fsc_chen_solvent": 0.3402
+    },
+    {
+      "inv_a": 0.1875,
+      "res_a": 5.33,
+      "fsc_shell": 0.3102,
+      "fsc_chen_solvent": 0.3878
+    },
+    {
+      "inv_a": 0.1901,
+      "res_a": 5.26,
+      "fsc_shell": 0.2191,
+      "fsc_chen_solvent": 0.3513
+    },
+    {
+      "inv_a": 0.19271,
+      "res_a": 5.19,
+      "fsc_shell": 0.2384,
+      "fsc_chen_solvent": 0.3339
+    },
+    {
+      "inv_a": 0.19531,
+      "res_a": 5.12,
+      "fsc_shell": 0.1837,
+      "fsc_chen_solvent": 0.3037
+    },
+    {
+      "inv_a": 0.19792,
+      "res_a": 5.05,
+      "fsc_shell": 0.1675,
+      "fsc_chen_solvent": 0.2451
+    },
+    {
+      "inv_a": 0.20052,
+      "res_a": 4.99,
+      "fsc_shell": 0.1457,
+      "fsc_chen_solvent": 0.1961
+    },
+    {
+      "inv_a": 0.20312,
+      "res_a": 4.92,
+      "fsc_shell": 0.1615,
+      "fsc_chen_solvent": 0.2255
+    },
+    {
+      "inv_a": 0.20573,
+      "res_a": 4.86,
+      "fsc_shell": 0.1704,
+      "fsc_chen_solvent": 0.2253
+    },
+    {
+      "inv_a": 0.20833,
+      "res_a": 4.8,
+      "fsc_shell": 0.1634,
+      "fsc_chen_solvent": 0.238
+    },
+    {
+      "inv_a": 0.21094,
+      "res_a": 4.74,
+      "fsc_shell": 0.1812,
+      "fsc_chen_solvent": 0.2682
+    },
+    {
+      "inv_a": 0.21354,
+      "res_a": 4.68,
+      "fsc_shell": 0.172,
+      "fsc_chen_solvent": 0.2742
+    },
+    {
+      "inv_a": 0.21615,
+      "res_a": 4.63,
+      "fsc_shell": 0.1697,
+      "fsc_chen_solvent": 0.2423
+    },
+    {
+      "inv_a": 0.21875,
+      "res_a": 4.57,
+      "fsc_shell": 0.1824,
+      "fsc_chen_solvent": 0.203
+    },
+    {
+      "inv_a": 0.22135,
+      "res_a": 4.52,
+      "fsc_shell": 0.1633,
+      "fsc_chen_solvent": 0.1888
+    },
+    {
+      "inv_a": 0.22396,
+      "res_a": 4.47,
+      "fsc_shell": 0.1002,
+      "fsc_chen_solvent": 0.1584
+    },
+    {
+      "inv_a": 0.22656,
+      "res_a": 4.41,
+      "fsc_shell": 0.0986,
+      "fsc_chen_solvent": 0.1324
+    },
+    {
+      "inv_a": 0.22917,
+      "res_a": 4.36,
+      "fsc_shell": 0.0855,
+      "fsc_chen_solvent": 0.1251
+    },
+    {
+      "inv_a": 0.23177,
+      "res_a": 4.31,
+      "fsc_shell": 0.0413,
+      "fsc_chen_solvent": 0.0524
+    },
+    {
+      "inv_a": 0.23438,
+      "res_a": 4.27,
+      "fsc_shell": 0.0032,
+      "fsc_chen_solvent": 0.0151
+    },
+    {
+      "inv_a": 0.23698,
+      "res_a": 4.22,
+      "fsc_shell": 0.0367,
+      "fsc_chen_solvent": 0.0347
+    },
+    {
+      "inv_a": 0.23958,
+      "res_a": 4.17,
+      "fsc_shell": 0.0328,
+      "fsc_chen_solvent": 0.0364
+    },
+    {
+      "inv_a": 0.24219,
+      "res_a": 4.13,
+      "fsc_shell": -0.0326,
+      "fsc_chen_solvent": -0.0259
+    },
+    {
+      "inv_a": 0.24479,
+      "res_a": 4.09,
+      "fsc_shell": -0.0386,
+      "fsc_chen_solvent": -0.0276
+    },
+    {
+      "inv_a": 0.2474,
+      "res_a": 4.04,
+      "fsc_shell": -0.0311,
+      "fsc_chen_solvent": -0.0256
+    },
+    {
+      "inv_a": 0.25,
+      "res_a": 4.0,
+      "fsc_shell": -0.0057,
+      "fsc_chen_solvent": 0.0174
+    },
+    {
+      "inv_a": 0.2526,
+      "res_a": 3.96,
+      "fsc_shell": 0.0405,
+      "fsc_chen_solvent": 0.0249
+    },
+    {
+      "inv_a": 0.25521,
+      "res_a": 3.92,
+      "fsc_shell": -0.0182,
+      "fsc_chen_solvent": 0.0118
+    },
+    {
+      "inv_a": 0.25781,
+      "res_a": 3.88,
+      "fsc_shell": 0.0073,
+      "fsc_chen_solvent": -0.0151
+    },
+    {
+      "inv_a": 0.26042,
+      "res_a": 3.84,
+      "fsc_shell": 0.0137,
+      "fsc_chen_solvent": 0.0231
+    },
+    {
+      "inv_a": 0.26302,
+      "res_a": 3.8,
+      "fsc_shell": 0.0067,
+      "fsc_chen_solvent": 0.0219
+    },
+    {
+      "inv_a": 0.26562,
+      "res_a": 3.76,
+      "fsc_shell": 0.0333,
+      "fsc_chen_solvent": 0.0586
+    },
+    {
+      "inv_a": 0.26823,
+      "res_a": 3.73,
+      "fsc_shell": 0.0382,
+      "fsc_chen_solvent": 0.0356
+    },
+    {
+      "inv_a": 0.27083,
+      "res_a": 3.69,
+      "fsc_shell": 0.0651,
+      "fsc_chen_solvent": 0.09
+    },
+    {
+      "inv_a": 0.27344,
+      "res_a": 3.66,
+      "fsc_shell": 0.0149,
+      "fsc_chen_solvent": 0.0206
+    },
+    {
+      "inv_a": 0.27604,
+      "res_a": 3.62,
+      "fsc_shell": -0.0186,
+      "fsc_chen_solvent": 0.0055
+    },
+    {
+      "inv_a": 0.27865,
+      "res_a": 3.59,
+      "fsc_shell": -0.0038,
+      "fsc_chen_solvent": -0.0431
+    },
+    {
+      "inv_a": 0.28125,
+      "res_a": 3.56,
+      "fsc_shell": -0.0026,
+      "fsc_chen_solvent": -0.0488
+    },
+    {
+      "inv_a": 0.28385,
+      "res_a": 3.52,
+      "fsc_shell": 0.0121,
+      "fsc_chen_solvent": 0.0171
+    },
+    {
+      "inv_a": 0.28646,
+      "res_a": 3.49,
+      "fsc_shell": -0.0155,
+      "fsc_chen_solvent": -0.0156
+    },
+    {
+      "inv_a": 0.28906,
+      "res_a": 3.46,
+      "fsc_shell": 0.0274,
+      "fsc_chen_solvent": 0.0074
+    },
+    {
+      "inv_a": 0.29167,
+      "res_a": 3.43,
+      "fsc_shell": 0.0114,
+      "fsc_chen_solvent": -0.0187
+    },
+    {
+      "inv_a": 0.29427,
+      "res_a": 3.4,
+      "fsc_shell": 0.0135,
+      "fsc_chen_solvent": -0.008
+    },
+    {
+      "inv_a": 0.29688,
+      "res_a": 3.37,
+      "fsc_shell": 0.0313,
+      "fsc_chen_solvent": 0.0108
+    },
+    {
+      "inv_a": 0.29948,
+      "res_a": 3.34,
+      "fsc_shell": 0.0246,
+      "fsc_chen_solvent": 0.0445
+    },
+    {
+      "inv_a": 0.30208,
+      "res_a": 3.31,
+      "fsc_shell": 0.0333,
+      "fsc_chen_solvent": 0.0189
+    },
+    {
+      "inv_a": 0.30469,
+      "res_a": 3.28,
+      "fsc_shell": -0.0024,
+      "fsc_chen_solvent": -0.021
+    },
+    {
+      "inv_a": 0.30729,
+      "res_a": 3.25,
+      "fsc_shell": 0.0141,
+      "fsc_chen_solvent": -0.021
+    },
+    {
+      "inv_a": 0.3099,
+      "res_a": 3.23,
+      "fsc_shell": -0.028,
+      "fsc_chen_solvent": -0.0145
+    },
+    {
+      "inv_a": 0.3125,
+      "res_a": 3.2,
+      "fsc_shell": -0.0383,
+      "fsc_chen_solvent": -0.0037
+    },
+    {
+      "inv_a": 0.3151,
+      "res_a": 3.17,
+      "fsc_shell": -0.0144,
+      "fsc_chen_solvent": 0.0695
+    },
+    {
+      "inv_a": 0.31771,
+      "res_a": 3.15,
+      "fsc_shell": 0.0284,
+      "fsc_chen_solvent": 0.0139
+    },
+    {
+      "inv_a": 0.32031,
+      "res_a": 3.12,
+      "fsc_shell": -0.038,
+      "fsc_chen_solvent": 0.0558
+    },
+    {
+      "inv_a": 0.32292,
+      "res_a": 3.1,
+      "fsc_shell": -0.0085,
+      "fsc_chen_solvent": 0.0448
+    },
+    {
+      "inv_a": 0.32552,
+      "res_a": 3.07,
+      "fsc_shell": -0.0176,
+      "fsc_chen_solvent": -0.0361
+    },
+    {
+      "inv_a": 0.32812,
+      "res_a": 3.05,
+      "fsc_shell": 0.0295,
+      "fsc_chen_solvent": -0.0172
+    }
+  ]
+}

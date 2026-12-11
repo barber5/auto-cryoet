@@ -1,0 +1,10 @@
+{
+  "source_stem": "pp7_l0_ann101_I1",
+  "pdb": "1DWN-assembly1 (180-chain T=3 PP7 capsid)",
+  "chirality_winner": "original",
+  "original_r": 0.5127,
+  "mirror_Z_r": 0.306,
+  "map_to_model_r": 0.5127,
+  "map_to_model_fsc_0500_a": 8.65,
+  "map_to_model_fsc_0143_a": 4.51
+}

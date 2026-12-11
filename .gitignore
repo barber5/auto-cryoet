@@ -1,0 +1,44 @@
+# Large cryo-ET arrays, reconstructed density maps, checkpoints, and PDB archives
+*.npy
+*.mrc
+*.map
+*.rec
+*.cif
+*.pdb
+*.pt
+*.pth
+*.raw
+*.bin
+*.ply
+*.glb
+*.fbx
+*.zarr/
+exports/
+data/pdb/
+data/czi_10440/
+data/czi_10301/*.mrc
+data/czi_10301/source_manifest_10301.json
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Unity build artifacts & generated caches
+unity/Library/
+unity/Temp/
+unity/Obj/
+unity/Logs/
+unity/UserSettings/
+Builds/
+*.app/
+
+# Secrets & OS junk
+.env
+.env.*
+.DS_Store
+Thumbs.db

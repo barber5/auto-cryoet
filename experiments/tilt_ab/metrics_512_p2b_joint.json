@@ -1,0 +1,28 @@
+{
+  "step0": {
+    "name": "Step0_Consensus_p2b_joint",
+    "frc_mid": 0.3492,
+    "frc_hi": 0.0786,
+    "frc_ult": 0.0085,
+    "mem_auc": 0.8924,
+    "mem_cnr": 4.146,
+    "atp_snr": 0.062,
+    "atp_hit_pct": 31.8,
+    "ribo_snr": 0.578,
+    "ribo_hit_pct": 100.0,
+    "ribo_zx": 0.9
+  },
+  "final": {
+    "name": "Phase2_p2b_joint",
+    "frc_mid": 0.5699,
+    "frc_hi": 0.1935,
+    "frc_ult": 0.0515,
+    "mem_auc": 0.8743,
+    "mem_cnr": 1.88,
+    "atp_snr": 0.025,
+    "atp_hit_pct": 43.7,
+    "ribo_snr": 0.645,
+    "ribo_hit_pct": 100.0,
+    "ribo_zx": 0.9
+  }
+}

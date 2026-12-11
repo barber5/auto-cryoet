@@ -1,0 +1,15 @@
+{
+  "mode": "fwd_px",
+  "tilt_axis": "y",
+  "angle_sign": 1.0,
+  "mean_abs_corr": 0.7636,
+  "test_corrs": {
+    "-37.0deg": 0.7155,
+    "-13.0deg": 0.7853,
+    "+8.0deg": 0.7895,
+    "+29.0deg": 0.7861,
+    "+53.0deg": 0.7418
+  },
+  "voxel_spacing_angstrom": 31.36,
+  "n_tilts": 35
+}

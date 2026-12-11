@@ -1,0 +1,111 @@
+{
+    "annotation_ingest_id": "capsid-protein-1",
+    "annotation_method": "octopi prediction + 2D/3D classification and refinement (RELION) + max likelihood filtering",
+    "annotation_object": {
+        "description": "Pseudomonas phage PP7 VLP",
+        "id": "UniProtKB:P03630",
+        "name": "Capsid protein"
+    },
+    "annotation_publications": "10.1021/acsnano.8b09683, 10.1021/acsnano.3c06178",
+    "annotation_software": "octopi 1.2.0, RELION 5.0",
+    "authors": [
+        {
+            "ORCID": "0009-0007-8169-0996",
+            "corresponding_author_status": false,
+            "name": "Mallak Ali",
+            "primary_author_status": true
+        },
+        {
+            "ORCID": "0000-0001-7620-2213",
+            "corresponding_author_status": false,
+            "name": "Tahiti Dutta",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0001-6841-8583",
+            "corresponding_author_status": false,
+            "name": "Joshua Hutchings",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0002-3248-9678",
+            "corresponding_author_status": false,
+            "name": "Yue Yu",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0002-8063-6951",
+            "corresponding_author_status": false,
+            "name": "Jonathan Schwartz",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0002-5940-3897",
+            "corresponding_author_status": false,
+            "name": "Ariana Peck",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0002-6731-5854",
+            "corresponding_author_status": false,
+            "name": "Elizabeth Montabana",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0003-0188-9799",
+            "corresponding_author_status": false,
+            "name": "Mykhailo Kopylov",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0001-8247-3108",
+            "corresponding_author_status": false,
+            "name": "M.G. Finn",
+            "primary_author_status": false
+        },
+        {
+            "ORCID": "0000-0002-8402-0134",
+            "corresponding_author_status": true,
+            "name": "Mohammadreza Paraan",
+            "primary_author_status": false
+        }
+    ],
+    "dates": {
+        "deposition_date": "2025-11-07",
+        "last_modified_date": "2025-11-07",
+        "release_date": "2025-11-07"
+    },
+    "ground_truth_status": true,
+    "is_curator_recommended": true,
+    "method_links": [
+        {
+            "custom_name": "Octopi on GitHub",
+            "link": "https://github.com/chanzuckerberg/octopi",
+            "link_type": "source_code"
+        },
+        {
+            "custom_name": "Octopi documentation",
+            "link": "https://chanzuckerberg.github.io/octopi/",
+            "link_type": "documentation"
+        },
+        {
+            "custom_name": "RELION on GitHub",
+            "link": "https://github.com/3dem/relion",
+            "link_type": "source_code"
+        }
+    ],
+    "method_type": "hybrid",
+    "version": 1.0,
+    "object_count": 693,
+    "files": [
+        {
+            "format": "ndjson",
+            "path": "10455/25aug25a_Position_101/Reconstructions/VoxelSpacing4.995/Annotations/101/pseudomonas_phage_pp7_vlp-1.0_orientedpoint.ndjson",
+            "shape": "OrientedPoint",
+            "is_visualization_default": false
+        }
+    ],
+    "alignment_metadata_path": "10455/25aug25a_Position_101/Alignments/100/alignment_metadata.json",
+    "deposition_id": 10336,
+    "last_updated_at": 1772586151
+}

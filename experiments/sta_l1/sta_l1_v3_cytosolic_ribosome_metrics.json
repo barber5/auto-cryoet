@@ -1,0 +1,343 @@
+{
+  "class_name": "cytosolic_ribosome",
+  "symmetry": "C1",
+  "num_particles": 452,
+  "effective_asymmetric_units": 452,
+  "pixel_a": 3.92,
+  "nyquist_a": 7.84,
+  "box_px": 112,
+  "ctf_source": "ThonFit35",
+  "z_beam_3dctf_sign": 1.0,
+  "spherical_fsc_0143_first_a": 19.13,
+  "spherical_fsc_0143_lobe_a": 15.88,
+  "spherical_fsc_0500_a": 27.99,
+  "solvent_chen_fsc_0143_first_a": 15.27,
+  "solvent_chen_fsc_0143_lobe_a": 15.27,
+  "solvent_chen_fsc_0500_a": 20.3,
+  "fsc_curve": [
+    {
+      "inv_a": 0.00228,
+      "res_a": 439.04,
+      "fsc_spherical": 0.9987,
+      "fsc_solvent_chen": 0.9998
+    },
+    {
+      "inv_a": 0.00456,
+      "res_a": 219.52,
+      "fsc_spherical": 0.9922,
+      "fsc_solvent_chen": 0.9981
+    },
+    {
+      "inv_a": 0.00683,
+      "res_a": 146.35,
+      "fsc_spherical": 0.965,
+      "fsc_solvent_chen": 0.9862
+    },
+    {
+      "inv_a": 0.00911,
+      "res_a": 109.76,
+      "fsc_spherical": 0.9545,
+      "fsc_solvent_chen": 0.9876
+    },
+    {
+      "inv_a": 0.01139,
+      "res_a": 87.81,
+      "fsc_spherical": 0.9559,
+      "fsc_solvent_chen": 0.9833
+    },
+    {
+      "inv_a": 0.01367,
+      "res_a": 73.17,
+      "fsc_spherical": 0.9475,
+      "fsc_solvent_chen": 0.9863
+    },
+    {
+      "inv_a": 0.01594,
+      "res_a": 62.72,
+      "fsc_spherical": 0.9359,
+      "fsc_solvent_chen": 0.9742
+    },
+    {
+      "inv_a": 0.01822,
+      "res_a": 54.88,
+      "fsc_spherical": 0.9368,
+      "fsc_solvent_chen": 0.9585
+    },
+    {
+      "inv_a": 0.0205,
+      "res_a": 48.78,
+      "fsc_spherical": 0.9279,
+      "fsc_solvent_chen": 0.9525
+    },
+    {
+      "inv_a": 0.02278,
+      "res_a": 43.9,
+      "fsc_spherical": 0.8946,
+      "fsc_solvent_chen": 0.926
+    },
+    {
+      "inv_a": 0.02505,
+      "res_a": 39.91,
+      "fsc_spherical": 0.8934,
+      "fsc_solvent_chen": 0.9143
+    },
+    {
+      "inv_a": 0.02733,
+      "res_a": 36.59,
+      "fsc_spherical": 0.8507,
+      "fsc_solvent_chen": 0.8992
+    },
+    {
+      "inv_a": 0.02961,
+      "res_a": 33.77,
+      "fsc_spherical": 0.8284,
+      "fsc_solvent_chen": 0.8902
+    },
+    {
+      "inv_a": 0.03189,
+      "res_a": 31.36,
+      "fsc_spherical": 0.7878,
+      "fsc_solvent_chen": 0.8581
+    },
+    {
+      "inv_a": 0.03417,
+      "res_a": 29.27,
+      "fsc_spherical": 0.6568,
+      "fsc_solvent_chen": 0.7718
+    },
+    {
+      "inv_a": 0.03644,
+      "res_a": 27.44,
+      "fsc_spherical": 0.4276,
+      "fsc_solvent_chen": 0.6443
+    },
+    {
+      "inv_a": 0.03872,
+      "res_a": 25.83,
+      "fsc_spherical": 0.2854,
+      "fsc_solvent_chen": 0.5691
+    },
+    {
+      "inv_a": 0.041,
+      "res_a": 24.39,
+      "fsc_spherical": 0.4726,
+      "fsc_solvent_chen": 0.5634
+    },
+    {
+      "inv_a": 0.04328,
+      "res_a": 23.11,
+      "fsc_spherical": 0.5624,
+      "fsc_solvent_chen": 0.6555
+    },
+    {
+      "inv_a": 0.04555,
+      "res_a": 21.95,
+      "fsc_spherical": 0.533,
+      "fsc_solvent_chen": 0.6338
+    },
+    {
+      "inv_a": 0.04783,
+      "res_a": 20.91,
+      "fsc_spherical": 0.4469,
+      "fsc_solvent_chen": 0.5743
+    },
+    {
+      "inv_a": 0.05011,
+      "res_a": 19.96,
+      "fsc_spherical": 0.31,
+      "fsc_solvent_chen": 0.4554
+    },
+    {
+      "inv_a": 0.05239,
+      "res_a": 19.09,
+      "fsc_spherical": 0.1335,
+      "fsc_solvent_chen": 0.3157
+    },
+    {
+      "inv_a": 0.05466,
+      "res_a": 18.29,
+      "fsc_spherical": 0.0711,
+      "fsc_solvent_chen": 0.2225
+    },
+    {
+      "inv_a": 0.05694,
+      "res_a": 17.56,
+      "fsc_spherical": 0.1751,
+      "fsc_solvent_chen": 0.2624
+    },
+    {
+      "inv_a": 0.05922,
+      "res_a": 16.89,
+      "fsc_spherical": 0.2377,
+      "fsc_solvent_chen": 0.3536
+    },
+    {
+      "inv_a": 0.0615,
+      "res_a": 16.26,
+      "fsc_spherical": 0.2058,
+      "fsc_solvent_chen": 0.3367
+    },
+    {
+      "inv_a": 0.06378,
+      "res_a": 15.68,
+      "fsc_spherical": 0.1078,
+      "fsc_solvent_chen": 0.2189
+    },
+    {
+      "inv_a": 0.06605,
+      "res_a": 15.14,
+      "fsc_spherical": 0.0513,
+      "fsc_solvent_chen": 0.1179
+    },
+    {
+      "inv_a": 0.06833,
+      "res_a": 14.63,
+      "fsc_spherical": 0.0606,
+      "fsc_solvent_chen": 0.101
+    },
+    {
+      "inv_a": 0.07061,
+      "res_a": 14.16,
+      "fsc_spherical": 0.0911,
+      "fsc_solvent_chen": 0.1536
+    },
+    {
+      "inv_a": 0.07289,
+      "res_a": 13.72,
+      "fsc_spherical": 0.0834,
+      "fsc_solvent_chen": 0.1303
+    },
+    {
+      "inv_a": 0.07516,
+      "res_a": 13.3,
+      "fsc_spherical": 0.0373,
+      "fsc_solvent_chen": 0.0682
+    },
+    {
+      "inv_a": 0.07744,
+      "res_a": 12.91,
+      "fsc_spherical": 0.032,
+      "fsc_solvent_chen": 0.0959
+    },
+    {
+      "inv_a": 0.07972,
+      "res_a": 12.54,
+      "fsc_spherical": 0.0531,
+      "fsc_solvent_chen": 0.132
+    },
+    {
+      "inv_a": 0.082,
+      "res_a": 12.2,
+      "fsc_spherical": 0.0252,
+      "fsc_solvent_chen": 0.1028
+    },
+    {
+      "inv_a": 0.08427,
+      "res_a": 11.87,
+      "fsc_spherical": 0.0108,
+      "fsc_solvent_chen": 0.0468
+    },
+    {
+      "inv_a": 0.08655,
+      "res_a": 11.55,
+      "fsc_spherical": 0.022,
+      "fsc_solvent_chen": 0.0262
+    },
+    {
+      "inv_a": 0.08883,
+      "res_a": 11.26,
+      "fsc_spherical": 0.0349,
+      "fsc_solvent_chen": 0.0453
+    },
+    {
+      "inv_a": 0.09111,
+      "res_a": 10.98,
+      "fsc_spherical": 0.0051,
+      "fsc_solvent_chen": 0.0168
+    },
+    {
+      "inv_a": 0.09339,
+      "res_a": 10.71,
+      "fsc_spherical": -0.0141,
+      "fsc_solvent_chen": -0.0207
+    },
+    {
+      "inv_a": 0.09566,
+      "res_a": 10.45,
+      "fsc_spherical": 0.0039,
+      "fsc_solvent_chen": 0.0244
+    },
+    {
+      "inv_a": 0.09794,
+      "res_a": 10.21,
+      "fsc_spherical": 0.0106,
+      "fsc_solvent_chen": 0.0524
+    },
+    {
+      "inv_a": 0.10022,
+      "res_a": 9.98,
+      "fsc_spherical": 0.0093,
+      "fsc_solvent_chen": 0.0377
+    },
+    {
+      "inv_a": 0.1025,
+      "res_a": 9.76,
+      "fsc_spherical": 0.0092,
+      "fsc_solvent_chen": 0.0229
+    },
+    {
+      "inv_a": 0.10477,
+      "res_a": 9.54,
+      "fsc_spherical": -0.0056,
+      "fsc_solvent_chen": 0.0066
+    },
+    {
+      "inv_a": 0.10705,
+      "res_a": 9.34,
+      "fsc_spherical": 0.007,
+      "fsc_solvent_chen": 0.0111
+    },
+    {
+      "inv_a": 0.10933,
+      "res_a": 9.15,
+      "fsc_spherical": 0.0019,
+      "fsc_solvent_chen": 0.0149
+    },
+    {
+      "inv_a": 0.11161,
+      "res_a": 8.96,
+      "fsc_spherical": 0.0026,
+      "fsc_solvent_chen": 0.03
+    },
+    {
+      "inv_a": 0.11388,
+      "res_a": 8.78,
+      "fsc_spherical": 0.0224,
+      "fsc_solvent_chen": 0.0346
+    },
+    {
+      "inv_a": 0.11616,
+      "res_a": 8.61,
+      "fsc_spherical": 0.013,
+      "fsc_solvent_chen": 0.0385
+    },
+    {
+      "inv_a": 0.11844,
+      "res_a": 8.44,
+      "fsc_spherical": -0.0081,
+      "fsc_solvent_chen": 0.0217
+    },
+    {
+      "inv_a": 0.12072,
+      "res_a": 8.28,
+      "fsc_spherical": -0.0051,
+      "fsc_solvent_chen": 0.0096
+    },
+    {
+      "inv_a": 0.123,
+      "res_a": 8.13,
+      "fsc_spherical": -0.0134,
+      "fsc_solvent_chen": 0.0121
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "cytosolic_ribosome": {
+    "source_stem": "sta_l1_v3_cytosolic_ribosome",
+    "pdb": "4UG0",
+    "chirality_winner": "original",
+    "original_r": 0.8255,
+    "mirror_Z_r": 0.6677,
+    "map_to_model_r": 0.8255,
+    "map_to_model_fsc_0500_a": 28.96,
+    "map_to_model_fsc_0143_a": 18.32
+  },
+  "atp_synthase": {
+    "source_stem": "sta_l1_v3_atp_synthase",
+    "pdb": "6ZPO (C2 dimer)",
+    "chirality_winner": "original",
+    "original_r": 0.5631,
+    "mirror_Z_r": 0.5631,
+    "map_to_model_r": 0.5631,
+    "map_to_model_fsc_0500_a": 99.99,
+    "map_to_model_fsc_0143_a": 78.46
+  }
+}

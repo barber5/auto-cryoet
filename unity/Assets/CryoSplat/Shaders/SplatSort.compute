@@ -1,0 +1,82 @@
+#pragma kernel CSComputeDepths
+#pragma kernel CSBitonicSort
+
+struct SplatGPU
+{
+    float3 pos;
+    float amp;
+    float3 scale;
+    float scalarDensity;
+    float4 rot;
+    float planarity;
+    float linearity;
+    float sphericity;
+    float classId;
+    float3 normal;
+    float gradMag;
+    float ao;
+    float coherence;
+    float curvature;
+    float reserved;
+};
+
+struct SortPair
+{
+    float depth;
+    uint index;
+};
+
+StructuredBuffer<SplatGPU> _Splats;
+RWStructuredBuffer<SortPair> _SortBuffer;
+
+uint _SplatCount;
+uint _SortCount;
+float3 _CamPos;
+float3 _CamForward;
+float4x4 _LocalToWorld;
+
+uint _BitonicJ;
+uint _BitonicK;
+
+[numthreads(256, 1, 1)]
+void CSComputeDepths(uint3 id : SV_DispatchThreadID)
+{
+    uint i = id.x;
+    if (i >= _SortCount) return;
+
+    SortPair p;
+    p.index = i;
+    if (i < _SplatCount)
+    {
+        float3 wp = mul(_LocalToWorld, float4(_Splats[i].pos, 1.0)).xyz;
+        p.depth = dot(wp - _CamPos, _CamForward);
+    }
+    else
+    {
+        p.depth = -1e9;
+    }
+    _SortBuffer[i] = p;
+}
+
+// Descending Bitonic Sort (furthest splats first -> back-to-front alpha compositing)
+[numthreads(256, 1, 1)]
+void CSBitonicSort(uint3 id : SV_DispatchThreadID)
+{
+    uint i = id.x;
+    if (i >= _SortCount) return;
+
+    uint ixj = i ^ _BitonicJ;
+    if (ixj > i && ixj < _SortCount)
+    {
+        SortPair a = _SortBuffer[i];
+        SortPair b = _SortBuffer[ixj];
+
+        bool wantDescending = ((i & _BitonicK) == 0);
+        bool swap = wantDescending ? (a.depth < b.depth) : (a.depth > b.depth);
+        if (swap)
+        {
+            _SortBuffer[i] = b;
+            _SortBuffer[ixj] = a;
+        }
+    }
+}

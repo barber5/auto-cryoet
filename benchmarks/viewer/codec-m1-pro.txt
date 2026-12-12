@@ -1,0 +1,17 @@
+kind raw deflate zstd9 brotli9 xz6 shuffled-zstd9 rotated-zstd9 CSZ1 encode-ms modes
+grid 5338560 3760719 3642212 3601822 3432552 3065553 2983628 3025823 696 [0, 14, 0, 0]
+flat 6158400 3894664 3786488 3818409 3675056 3319214 3227561 3294140 913 [0, 16, 0, 0]
+random2 6203136 5493257 5415108 5432548 5323416 4890194 4751149 4807574 996 [0, 16, 0, 0]
+noise2 6291456 6293382 6291610 6291464 6291840 6291610 6291610 6291576 364 [16, 0, 0, 0]
+points 120576 12864 12232 11835 10624 10040 10156 10488 3 [0, 0, 0, 1]
+./random2.bin median-ms=1.19 allocated=6597528
+./random2.csz median-ms=23.86 allocated=7402016
+./grid.bin median-ms=1.00 allocated=5732728
+./grid.csz median-ms=19.23 allocated=6528152
+./flat.bin median-ms=1.47 allocated=6552568
+./flat.csz median-ms=23.82 allocated=7356848
+./noise2.bin median-ms=2.54 allocated=6685632
+./noise2.csz median-ms=4.35 allocated=7476992
+./points.bin median-ms=0.05 allocated=242112
+./points.csz median-ms=0.28 allocated=488096
+PASS 10 pairs, 9 rejected

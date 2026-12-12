@@ -1,0 +1,13 @@
+Spellings 93 distinct programs 18
+('bfr', 'rotate') 812633 standalone roster 812633
+('brf', 'rotate') 793491 standalone roster 811115
+('bfr', 'xor') 790855 standalone roster 809997
+('bfr', 'none') 790855 standalone roster 809997
+seconds 1.172
+ranked [('bfr', 'rotate'), ('bfr', 'none'), ('bfr', 'xor'), ('fbr', 'rotate')]
+flat fixed 210265 pair 210265 four 210265 all 210265 best ('bfr', 'rotate')
+grid fixed 222865 pair 222865 four 222865 all 222865 best ('bfr', 'rotate')
+smooth fixed 4384 pair 4384 four 2654 all 2654 best ('bfr', 'xor')
+random fixed 304788 pair 304788 four 304788 all 304788 best ('bfr', 'rotate')
+duplicates fixed 63712 pair 44967 four 44967 all 44967 best ('brf', 'rotate')
+noise fixed 393216 pair 393216 four 393216 all 393216 best ('rfb', 'none')

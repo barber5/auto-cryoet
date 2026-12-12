@@ -280,7 +280,9 @@ $('minus').onclick=()=>{zoom=Math.max(.5,zoom/1.25);draw()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 window.onresize=draw;
 
-// Keep at most one 96-row strip and the three output images in use per active request.
+// Pack just the local X band from full-width file strips. Keep 32 extra
+// columns on either side so small X moves need no reads. A completed
+// window is immutable while other cursor requests may still reference it.
 async function readSlices(){
   volume.cache=null;
   draw();
@@ -301,23 +303,61 @@ async function readSlices(){
   let center;
   try{
     const y0=Math.max(0,cy-48),y1=Math.min(h,cy+48);
-    for(let z=Math.max(0,cz-48);z<Math.min(d,cz+48);z++){
-      const start=offset+(z*h+y0)*w*size,length=(y1-y0)*w*size;
-      const buffer=await file.slice(start,start+length).arrayBuffer();
-      if(token!==sliceVersion)return;
-      if(buffer.byteLength!==length)throw Error('Incomplete slice data');
-      const data=new DataView(buffer);
+    const x0=Math.max(0,cx-48),x1=Math.min(w,cx+48);
+    const old=volume.window;
+    const reuse=old&&old.left<=x0&&old.right>=x1;
+    const left=reuse?old.left:Math.max(0,cx-80);
+    const right=reuse?old.right:Math.min(w,cx+80);
+    const stride=right-left, pitch=stride*size;
+    const slabs=new Map();
+    async function readSlab(z){
+      const prior=reuse&&old.slabs.get(z);
+      let bytes;
+      if(prior&&old.y0===y0&&old.y1===y1){
+        bytes=prior;
+      }else{
+        bytes=new Uint8Array((y1-y0)*pitch);
+        // Equal-radius windows can expose new rows on only one side.
+        let first=y0,end=y1;
+        if(prior&&old.y0<y1&&old.y1>y0){
+          const a=Math.max(old.y0,y0),b=Math.min(old.y1,y1);
+          bytes.set(prior.subarray((a-old.y0)*pitch,(b-old.y0)*pitch),(a-y0)*pitch);
+          if(a===y0)first=b;
+          else end=a;
+        }
+        if(first<end){
+          const start=offset+(z*h+first)*w*size,length=(end-first)*w*size;
+          const buffer=await file.slice(start,start+length).arrayBuffer();
+          if(token!==sliceVersion)return;
+          if(buffer.byteLength!==length)throw Error('Incomplete slice data');
+          for(let y=first;y<end;y++){
+            bytes.set(new Uint8Array(buffer,((y-first)*w+left)*size,pitch),(y-y0)*pitch);
+          }
+        }
+      }
+      slabs.set(z,bytes);
+      const data=new DataView(bytes.buffer);
       const at=method?i=>data[method](i*size,little):i=>data.getUint8(i);
       for(let y=y0;y<y1;y++){
-        const row=(y-y0)*w;
+        const row=(y-y0)*stride-left;
         put(2,y-cy+48,z-cz+48,at(row+cx));
-        if(z===cz||y===cy)for(let x=Math.max(0,cx-48);x<Math.min(w,cx+48);x++){
+        if(z===cz||y===cy)for(let x=x0;x<x1;x++){
           if(z===cz)put(0,x-cx+48,y-cy+48,at(row+x));
           if(y===cy)put(1,x-cx+48,z-cz+48,at(row+x));
         }
       }
-      if(z===cz)center=at((cy-y0)*w+cx);
+      if(z===cz)center=at((cy-y0)*stride+cx-left);
     }
+    // Batch small Y updates only. Keep full-strip reads sequential.
+    const batch=reuse&&cz===old.cz&&Math.abs(cy-old.cy)===1?8:1;
+    const zEnd=Math.min(d,cz+48);
+    for(let z=Math.max(0,cz-48);z<zEnd;z+=batch){
+      const pending=[];
+      for(let i=z;i<Math.min(zEnd,z+batch);i++)pending.push(readSlab(i));
+      await Promise.all(pending);
+      if(token!==sliceVersion)return;
+    }
+    volume.window={left,right,y0,y1,cy,cz,slabs};
     volume.cache={samples,valid};
     if(method&&!volume.initial){
       if(volume.low===null){

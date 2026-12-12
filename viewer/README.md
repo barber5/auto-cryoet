@@ -56,3 +56,26 @@ Optionally append the path to a standard little-endian float32 MRC with valid me
 The test covers both byte orders for all four scalar modes, extended headers, manual range changes, non-finite data and eight malformed or unsupported inputs. The existing raw-volume test remains separate.
 
 The public-data check used the existing CZI CryoET Data Portal [dataset 10301](https://cryoetdataportal.czscience.com/datasets/10301), run 01122021_BrnoKrios_arctis_lam1_pos4, tomogram 100 at 7.840 Å per voxel. The source shape is 1024 × 1024 × 512, mode 2. To avoid a full download the test used a sparse local fixture with the original header and only the 96 center strips needed by this test, at their original offsets. It is not a navigable substitute for the full dataset. At XYZ (512, 512, 256), all 27,648 displayed RGBA pixels matched. Instrumented file slices requested 37,749,760 bytes including the header out of 2,147,484,672. This measures application requests, not OS disk traffic or peak memory. No volume data is distributed with the viewer.
+
+### Local navigation benchmark
+
+The viewer retains a packed window of up to 160 × 96 × 96 original samples per open volume. This costs up to 5.625 MiB for float32. A new window may coexist with the previous one during moves. This bound excludes pending requests, file strips, display buffers and browser overhead. X has 32 spare columns on each side when away from edges. Moving beyond that band reloads strips. Y changes copy overlapping rows and one-step updates read up to eight new rows concurrently across sections. Z changes reuse whole sections. A superseded read cannot publish a window.
+
+Run the test with the current HTML alone, or supply the pre-cache viewer as a second input for comparison. To build that version from the original MRC reader commit in a clone containing its history:
+
+```sh
+mkdir "$testdir/before"
+git archive 80421f37 | tar -x -C "$testdir/before"
+python3 "$testdir/before/viewer/build.py" "$testdir/before.html"
+NODE_PATH="$testdir/node_modules" node viewer/check_navigation.cjs "$testdir/map.html" "$testdir/before.html"
+```
+
+The test generates a local 384 × 128 × 128 float32 file, starts at its center, steps forward eight times and back eight times per axis, then exercises cache boundaries, jumps and corners. It checks every displayed pixel against the coordinate formula after each of 58 moves. One run in headless Chrome on macOS gave the following results for interior steps.
+
+| Axis | File.slice calls per step, before → after | Requested bytes per step, before → after | Median ms, before → after |
+| --- | ---: | ---: | ---: |
+| X | 96 → 0 | 14,155,776 → 0 | 52.90 → 1.70 |
+| Y | 96 → 96 | 14,155,776 → 147,456 | 42.80 → 22.70 |
+| Z | 96 → 1 | 14,155,776 → 147,456 | 44.95 → 2.30 |
+
+Times measure input dispatch through the updated readout after canvas drawing. They exclude screen presentation and pixel verification. File requests are deterministic, while elapsed times depend on browser scheduling and OS caching. An earlier serial version still took 33.25 ms on Y versus 37.85 ms before caching in that run. Reducing bytes alone left the overhead of 96 sequential requests. Batching those requests improved Y latency while keeping full-strip reads sequential.

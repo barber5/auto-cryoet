@@ -93,6 +93,8 @@ auto-cryoet/
 
 ## Quick Start & Reproducibility
 
+[Open the offline annotation and slice viewer](viewer/README.md) with the bundled CZI 10301 point data or an existing v0.7 volume export.
+
 ### 1. Environment Setup
 
 ```bash

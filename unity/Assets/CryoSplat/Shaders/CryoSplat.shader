@@ -42,6 +42,7 @@ Shader "CryoSplat/VolumetricGaussian"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local _ CRYO_PERSPECTIVE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
@@ -107,7 +108,12 @@ Shader "CryoSplat/VolumetricGaussian"
                 half3  tangentV   : TEXCOORD3;
                 half3  viewDirWS  : TEXCOORD4;
                 half4  sculptMeta : TEXCOORD5; // x=ao, y=gradMag, z=curvature, w=depthFogT
+                #if defined(CRYO_PERSPECTIVE)
+                float3 rayTerms   : TEXCOORD7;
+                float2 shapeMeta  : TEXCOORD6; // keep the same cutoff as the vertex bounds
+                #else
                 half2  shapeMeta  : TEXCOORD6; // x=sigmaCut, y=planarity
+                #endif
             };
 
             float3x3 QuatToMat(float4 q)
@@ -171,11 +177,42 @@ Shader "CryoSplat/VolumetricGaussian"
                 return float3(0.95, 0.85, 0.35);
             }
 
+            // BEGIN projection helpers (also exercised by the Metal test)
+            // Pick the longer equivalent eigenvector to avoid cancellation.
+            float2 MajorAxis(float a, float b, float c)
+            {
+                float gap = 0.5f * (a - c);
+                float span = sqrt(gap * gap + b * b);
+                if (span == 0.0f) return float2(1.0f, 0.0f);
+                return normalize(gap >= 0.0f ? float2(span + gap, b) : float2(b, span - gap));
+            }
+
+            // g is covariance between whitened screen displacement and relative
+            // depth. The projected cutoff is an offset ellipse in this basis.
+            float4 RayBounds(float2 g, float depthVar, float cutoff)
+            {
+                float k2 = cutoff * cutoff;
+                float factor = k2 / max(0.1f, 1.0f - k2 * depthVar);
+                float2 shift = factor * g;
+                return float4(shift, sqrt(factor + shift * shift));
+            }
+
+            float2 RayUV(float2 uv, float3 terms)
+            {
+                float h = 1.0f + dot(uv, terms.xy);
+                float divisor = h * h + terms.z * dot(uv, uv);
+                return uv * rsqrt(max(1e-8f, divisor));
+            }
+            // END projection helpers
+
             Varyings Vert(uint vertexID : SV_VertexID)
             {
                 Varyings o;
                 o.positionCS = float4(0, 0, 0, 0);
                 o.uv = float2(0, 0);
+                #if defined(CRYO_PERSPECTIVE)
+                o.rayTerms = float3(0, 0, 0);
+                #endif
                 o.baseCol = half4(0, 0, 0, 0);
                 o.normalWS = half3(0, 1, 0);
                 o.tangentU = half3(1, 0, 0);
@@ -269,12 +306,31 @@ Shader "CryoSplat/VolumetricGaussian"
                 float2 uvUnit = kCorners[corner];
                 float2 pxOff = uvUnit.x * r1 * e1 + uvUnit.y * r2 * e2;
 
+                o.uv = uvUnit * sigmaCut;
+                #if defined(CRYO_PERSPECTIVE)
+                float depthVar = covCam[2][2] * invTz2;
+                // Fall back to bounded EWA if the cutoff approaches the eye plane.
+                if (1.0 - sigmaCut * sigmaCut * depthVar >= 0.1)
+                {
+                    e1 = MajorAxis(a, b, c);
+                    e2 = float2(-e1.y, e1.x);
+                    float3 axis1 = mul(transpose(WM), e1.x * j0 + e1.y * j1);
+                    float3 axis2 = mul(transpose(WM), e2.x * j0 + e2.y * j1);
+                    float2 sigma = sqrt(float2(dot(axis1, axis1), dot(axis2, axis2)) + aaPad);
+                    float2 g = float2(dot(axis1, WM[2]), dot(axis2, WM[2])) * invTz / sigma;
+                    float4 bounds = RayBounds(g, depthVar, sigmaCut);
+                    o.uv = bounds.xy + uvUnit * bounds.zw;
+                    float2 px = o.uv * sigma;
+                    pxOff = px.x * e1 + px.y * e2;
+                    o.rayTerms = float3(g, max(0.0, depthVar - dot(g, g)));
+                }
+                #endif
+
                 float4 centerCS = TransformWViewToHClip(viewPos);
                 float sgnY = (UNITY_MATRIX_P[1][1] < 0.0) ? -1.0 : 1.0;
 
                 o.positionCS = centerCS;
                 o.positionCS.xy += float2(pxOff.x * 2.0 / _ScreenParams.x, pxOff.y * sgnY * 2.0 / _ScreenParams.y) * centerCS.w;
-                o.uv = uvUnit * sigmaCut;
 
                 // Base scientific transfer function albedo
                 float tNorm = saturate((s.scalarDensity - _DensityMin) / max(0.001, _DensityMax - _DensityMin));
@@ -382,14 +438,18 @@ Shader "CryoSplat/VolumetricGaussian"
                 o.tangentV   = half3(tV);
                 o.viewDirWS  = half3(V);
                 o.sculptMeta = half4(saturate(s.ao), saturate(s.gradMag), clamp(s.curvature, -1.0, 1.0), depthFogT);
-                o.shapeMeta  = half2(sigmaCut, saturate(s.planarity));
+                o.shapeMeta  = float2(sigmaCut, saturate(s.planarity));
                 return o;
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
                 float sigmaCut = max((float)i.shapeMeta.x, 0.5);
-                float r2 = dot(i.uv, i.uv);
+                float2 uv = i.uv;
+                #if defined(CRYO_PERSPECTIVE)
+                uv = RayUV(uv, i.rayTerms);
+                #endif
+                float r2 = dot(uv, uv);
                 float rNorm2 = r2 / (sigmaCut * sigmaCut);
                 if (rNorm2 >= 1.0) discard;
 
@@ -404,7 +464,7 @@ Shader "CryoSplat/VolumetricGaussian"
                 float plan    = (float)i.shapeMeta.y;
 
                 // Per-pixel micro-dome normal blended with volumetric density-gradient normal
-                float2 dUnit = i.uv / sigmaCut;
+                float2 dUnit = uv / sigmaCut;
                 float zDome = sqrt(max(0.06, 1.0 - saturate(dot(dUnit, dUnit))));
                 float3 N_dome = normalize(dUnit.x * (float3)i.tangentU + dUnit.y * (float3)i.tangentV + zDome * V);
 

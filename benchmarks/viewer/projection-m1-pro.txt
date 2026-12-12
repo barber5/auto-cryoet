@@ -1,0 +1,1 @@
+Apple M1 Pro 622592 rays, mean absolute error 7.283651221338292e-08 max 1.7404556274414062e-05 misses 0 extras 0

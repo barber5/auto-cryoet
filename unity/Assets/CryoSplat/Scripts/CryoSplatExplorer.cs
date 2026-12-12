@@ -245,7 +245,43 @@ namespace CryoSplat
         private readonly Dictionary<string, GameObject> _pdbPrefabs = new Dictionary<string, GameObject>();
         private Transform _gtRoot;
         private Transform _dmRoot;
-        private Transform _citizenRoot;
+        // The WBP and raw views can share a source ID while having different crops.
+        // Preserve only the user-created markers per view, never its volume or GPU buffers.
+        private sealed class AnnotationLayer
+        {
+            public Transform root;
+            public readonly List<CitizenPick> picks = new List<CitizenPick>();
+            public string status = "";
+        }
+        private readonly Dictionary<string, AnnotationLayer> _annotationLayers = new Dictionary<string, AnnotationLayer>();
+        private AnnotationLayer _activeLayer = new AnnotationLayer();
+        private int _selectionVersion;
+        private Transform _citizenRoot => _activeLayer.root;
+        private List<CitizenPick> _citizenPicks => _activeLayer.picks;
+        private string _exportStatus { get => _activeLayer.status; set => _activeLayer.status = value; }
+
+        private void ActivateAnnotations(string prefix)
+        {
+            if (_citizenRoot != null) _citizenRoot.gameObject.SetActive(false);
+            if (!_annotationLayers.TryGetValue(prefix, out _activeLayer))
+            {
+                _activeLayer = new AnnotationLayer();
+                _activeLayer.root = new GameObject("CitizenScience_Picks_" + prefix).transform;
+                _activeLayer.root.SetParent(transform, false);
+                _annotationLayers.Add(prefix, _activeLayer);
+            }
+            _citizenRoot.gameObject.SetActive(true);
+            CloseSelection();
+        }
+
+        private void CloseSelection()
+        {
+            _selectionVersion++;
+            _hasSelection = false;
+            _selDarkMatter = null;
+            _medGemmaResponse = "";
+        }
+
         private LineRenderer _bboxLine;
         private int _appliedOverlayMode = -1;
 
@@ -257,7 +293,6 @@ namespace CryoSplat
         private string _selNearestGt = "";
         private DarkMatterCandidate _selDarkMatter;
         private int _activePickClassIdx = 0;
-        private readonly List<CitizenPick> _citizenPicks = new List<CitizenPick>();
 
         private Texture2D _sliceXY, _sliceXZ, _sliceYZ;
         private const int SliceCropSize = 96;
@@ -269,7 +304,6 @@ namespace CryoSplat
         private string _nliStatus = "Type a natural-language scene command (powered by local MLX MedGemma 2 E4B)";
         private bool _isSteeringNli;
         private bool _isTypingNli;
-        private string _exportStatus = "";
         private bool _showHud = true;
         private bool _showLegend = true;
         private Vector2 _leftScroll;
@@ -310,6 +344,8 @@ namespace CryoSplat
         void OnDestroy()
         {
             ReleaseBuffers();
+            foreach (var layer in _annotationLayers.Values)
+                if (layer.root != null) Destroy(layer.root.gameObject);
             if (_splatMat != null) Destroy(_splatMat);
             if (_sliceXY != null) Destroy(_sliceXY);
             if (_sliceXZ != null) Destroy(_sliceXZ);
@@ -372,11 +408,8 @@ namespace CryoSplat
             ReleaseBuffers();
             if (_gtRoot != null) Destroy(_gtRoot.gameObject);
             if (_dmRoot != null) Destroy(_dmRoot.gameObject);
-            if (_citizenRoot != null) Destroy(_citizenRoot.gameObject);
             if (_bboxLine != null) Destroy(_bboxLine.gameObject);
-            _citizenPicks.Clear();
-            _hasSelection = false;
-            _selDarkMatter = null;
+            ActivateAnnotations(prefix);
             _tourIndex = -1;
             _darkMatterIndex = -1;
 
@@ -497,9 +530,6 @@ namespace CryoSplat
             if (_manifest == null || _manifest.ground_truth_picks == null) return;
             _gtRoot = new GameObject("CZI_All_Annotated_PDBs").transform;
             _gtRoot.SetParent(transform, false);
-
-            _citizenRoot = new GameObject("CitizenScience_Picks").transform;
-            _citizenRoot.SetParent(transform, false);
 
             // Spawn ALL annotated complexes (no 60-particle cap!) using shared GPU-instanced materials
             for (int idx = 0; idx < _manifest.ground_truth_picks.Length; idx++)
@@ -863,6 +893,8 @@ namespace CryoSplat
 
         private void SelectPosition(Vector3 localPos, DarkMatterCandidate knownDm)
         {
+            _selectionVersion++;
+            _medGemmaResponse = "";
             _hasSelection = true;
             _selectedUnityPos = localPos;
             _selectedOrigAngstrom = UnityPosToOrigAngstrom(localPos);
@@ -1022,8 +1054,11 @@ namespace CryoSplat
             if (!_hasSelection) return;
             var prefab = ResolvePrefabAndPalette(className, out _, out Color colA, out Color colB);
             GameObject go = prefab != null
-                ? Instantiate(prefab, _selectedUnityPos, Quaternion.identity, _citizenRoot)
+                ? Instantiate(prefab, _citizenRoot, false)
                 : new GameObject($"Pick_{className}");
+            if (prefab == null) go.transform.SetParent(_citizenRoot, false);
+            go.transform.localPosition = _selectedUnityPos;
+            go.transform.localRotation = Quaternion.identity;
 
             if (moleculeLitTemplate != null && prefab != null)
             {
@@ -1063,6 +1098,21 @@ namespace CryoSplat
                 return;
             }
 
+            try { WriteLocalAnnotations(); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException ||
+                                      e is ArgumentException || e is InvalidDataException || e is NotSupportedException)
+            {
+                _exportStatus = $"Export incomplete. Tags retained. {e.Message}";
+                Debug.LogError(_exportStatus);
+            }
+        }
+
+        private void WriteLocalAnnotations()
+        {
+            string run = _manifest.run_name;
+            if (string.IsNullOrWhiteSpace(run) || run == "." || run == ".." ||
+                run.IndexOfAny(new[] { '/', (char)92, ':' }) >= 0 || Array.Exists(run.ToCharArray(), char.IsControl))
+                throw new InvalidDataException("Invalid run name");
             string candidateCryoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
             if (!Directory.Exists(Path.Combine(candidateCryoRoot, "exports")))
                 candidateCryoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".."));
@@ -1071,7 +1121,8 @@ namespace CryoSplat
                 : Path.Combine(Application.persistentDataPath, "copick_picks", _manifest.run_name, "Picks");
             Directory.CreateDirectory(outRoot);
 
-            string sessionId = DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ");
+            string sessionId = DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ", CultureInfo.InvariantCulture)
+                + "-" + Guid.NewGuid().ToString("N");
             var grouped = new Dictionary<string, List<CitizenPick>>();
             foreach (var pk in _citizenPicks)
             {
@@ -1087,17 +1138,18 @@ namespace CryoSplat
                 sb.AppendLine($"  \"pickable_object_name\": \"{kv.Key}\",");
                 sb.AppendLine("  \"user_id\": \"cryosplat-citizen-scientist\",");
                 sb.AppendLine($"  \"session_id\": \"{sessionId}\",");
-                sb.AppendLine($"  \"run_name\": \"{_manifest.run_name}\",");
-                sb.AppendLine($"  \"voxel_spacing\": {_manifest.voxel_spacing_angstrom:F3},");
+                sb.AppendLine($"  \"run_name\": \"{EscapeJson(run)}\",");
+                sb.AppendLine(FormattableString.Invariant($"  \"voxel_spacing\": {_manifest.voxel_spacing_angstrom:F3},"));
                 sb.AppendLine("  \"unit\": \"angstrom\",");
-                sb.AppendLine("  \"trust_orientation\": true,");
+                // A cursor tag records a position only. The identity matrix is a placeholder.
+                sb.AppendLine("  \"trust_orientation\": false,");
                 sb.AppendLine("  \"points\": [");
                 for (int i = 0; i < kv.Value.Count; i++)
                 {
                     var p = kv.Value[i];
                     string comma = (i + 1 < kv.Value.Count) ? "," : "";
                     sb.AppendLine("    {");
-                    sb.AppendLine($"      \"location\": {{ \"x\": {p.origAngstrom.x:F2}, \"y\": {p.origAngstrom.y:F2}, \"z\": {p.origAngstrom.z:F2} }},");
+                    sb.AppendLine(FormattableString.Invariant($"      \"location\": {{ \"x\": {p.origAngstrom.x:F2}, \"y\": {p.origAngstrom.y:F2}, \"z\": {p.origAngstrom.z:F2} }},"));
                     sb.AppendLine("      \"transformation_\": [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],");
                     sb.AppendLine($"      \"instance_id\": {i + 1},");
                     sb.AppendLine("      \"score\": 1.0");
@@ -1105,7 +1157,10 @@ namespace CryoSplat
                 }
                 sb.AppendLine("  ]");
                 sb.AppendLine("}");
-                File.WriteAllText(Path.Combine(outRoot, $"cryosplat_{sessionId}_{kv.Key}.json"), sb.ToString(), Encoding.UTF8);
+                string path = Path.Combine(outRoot, $"cryosplat_{sessionId}_{kv.Key}.json");
+                using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(file, new UTF8Encoding(false)))
+                    writer.Write(sb.ToString());
                 filesWritten++;
             }
 
@@ -1141,6 +1196,7 @@ namespace CryoSplat
         private IEnumerator QueryMedGemmaSelectedPick()
         {
             if (!_hasSelection || _isQueryingBridge) yield break;
+            int requestedSelection = _selectionVersion;
             _isQueryingBridge = true;
             _medGemmaResponse = "Sending tri-plane (XY + XZ + YZ) Cryo-ET slices + tissue & consensus context to local Apple MLX MedGemma 2...";
 
@@ -1186,6 +1242,7 @@ namespace CryoSplat
                 }
             }
             _isQueryingBridge = false;
+            if (!_hasSelection || requestedSelection != _selectionVersion) yield break;
 
             if (ok && !string.IsNullOrEmpty(respBody))
             {
@@ -1768,7 +1825,7 @@ namespace CryoSplat
 
                 GUILayout.Space(4);
                 if (GUILayout.Button("Close Inspector", _buttonStyle, GUILayout.Height(18)))
-                    _hasSelection = false;
+                    CloseSelection();
 
                 GUILayout.EndScrollView();
                 GUILayout.EndArea();

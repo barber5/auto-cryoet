@@ -216,7 +216,10 @@ namespace CryoSplat
 
         private CryoSplatManifest _manifest;
         private SplatGPU[] _splatsCpu;
-        private byte[] _rawVolumeU8;
+        private SliceVolume _volume;
+        private readonly Color32[] _xyPixels = new Color32[SliceCropSize * SliceCropSize];
+        private readonly Color32[] _xzPixels = new Color32[SliceCropSize * SliceCropSize];
+        private readonly Color32[] _yzPixels = new Color32[SliceCropSize * SliceCropSize];
         private int _volZ, _volY, _volX;
         private Vector3 _halfBounds = new Vector3(11.2f, 11.2f, 7.2f);
 
@@ -260,7 +263,7 @@ namespace CryoSplat
         private readonly List<CitizenPick> _citizenPicks = new List<CitizenPick>();
 
         private Texture2D _sliceXY, _sliceXZ, _sliceYZ;
-        private const int SliceCropSize = 96;
+        private const int SliceCropSize = SliceVolume.Size;
 
         private string _bridgeStatus = "Connecting to local MLX MedGemma 2 (127.0.0.1:8765)...";
         private string _medGemmaResponse = "Press [U] to hunt cross-validated Dark Matter complexes, or Shift+Click any 3D structure to inspect live XY/XZ/YZ slices!";
@@ -324,6 +327,7 @@ namespace CryoSplat
 
         private void ReleaseBuffers()
         {
+            _volume?.Dispose(); _volume = null;
             _splatBuffer?.Release(); _splatBuffer = null;
             _sortBuffer?.Release(); _sortBuffer = null;
         }
@@ -401,7 +405,15 @@ namespace CryoSplat
             finally { handle.Free(); }
 
             string volPath = Path.Combine(baseDir, rawFile);
-            if (File.Exists(volPath)) _rawVolumeU8 = File.ReadAllBytes(volPath);
+            if (File.Exists(volPath))
+            {
+                try { _volume = new SliceVolume(volPath, _volX, _volY, _volZ); }
+                catch (Exception e) when (e is IOException || e is InvalidDataException ||
+                                          e is UnauthorizedAccessException || e is OverflowException)
+                {
+                    Debug.LogWarning($"[CryoSplat] Slices unavailable for {prefix}. {e.Message}");
+                }
+            }
 
             _sortCount = 1;
             while (_sortCount < _splatCount) _sortCount <<= 1;
@@ -975,16 +987,21 @@ namespace CryoSplat
 
         private void UpdateOrthogonalSliceTextures(Vector3 localPos)
         {
-            if (_rawVolumeU8 == null || _rawVolumeU8.Length == 0) return;
+            if (_volume == null) return;
             Vector3 sv = UnityPosToSubvolVoxel(localPos);
             int cx = Mathf.Clamp(Mathf.RoundToInt(sv.x), 0, _volX - 1);
             int cy = Mathf.Clamp(Mathf.RoundToInt(sv.y), 0, _volY - 1);
             int cz = Mathf.Clamp(Mathf.RoundToInt(sv.z), 0, _volZ - 1);
 
             int half = SliceCropSize / 2;
-            Color32[] xy = new Color32[SliceCropSize * SliceCropSize];
-            Color32[] xz = new Color32[SliceCropSize * SliceCropSize];
-            Color32[] yz = new Color32[SliceCropSize * SliceCropSize];
+            try { _volume.Read(cx, cy, cz); }
+            catch (IOException e)
+            {
+                _volume.Dispose();
+                _volume = null;
+                Debug.LogWarning($"[CryoSplat] Could not read slices. {e.Message}");
+                return;
+            }
 
             for (int v = 0; v < SliceCropSize; v++)
             {
@@ -995,22 +1012,21 @@ namespace CryoSplat
                     int idx = v * SliceCropSize + u;
                     bool cross = (Mathf.Abs(du) == 0 && Mathf.Abs(dv) <= 7) || (Mathf.Abs(dv) == 0 && Mathf.Abs(du) <= 7);
 
-                    xy[idx] = cross ? new Color32(255, 190, 50, 255) : SampleVolColor(cx + du, cy + dv, cz);
-                    xz[idx] = cross ? new Color32(80, 230, 255, 255) : SampleVolColor(cx + du, cy, cz + dv);
-                    yz[idx] = cross ? new Color32(255, 110, 175, 255) : SampleVolColor(cx, cy + du, cz + dv);
+                    _xyPixels[idx] = cross ? new Color32(255, 190, 50, 255) : SampleVolColor(_volume.XY[idx], cx + du, cy + dv, cz);
+                    _xzPixels[idx] = cross ? new Color32(80, 230, 255, 255) : SampleVolColor(_volume.XZ[idx], cx + du, cy, cz + dv);
+                    _yzPixels[idx] = cross ? new Color32(255, 110, 175, 255) : SampleVolColor(_volume.YZ[idx], cx, cy + du, cz + dv);
                 }
             }
 
-            _sliceXY.SetPixels32(xy); _sliceXY.Apply(false);
-            _sliceXZ.SetPixels32(xz); _sliceXZ.Apply(false);
-            _sliceYZ.SetPixels32(yz); _sliceYZ.Apply(false);
+            _sliceXY.SetPixels32(_xyPixels); _sliceXY.Apply(false);
+            _sliceXZ.SetPixels32(_xzPixels); _sliceXZ.Apply(false);
+            _sliceYZ.SetPixels32(_yzPixels); _sliceYZ.Apply(false);
         }
 
-        private Color32 SampleVolColor(int x, int y, int z)
+        private Color32 SampleVolColor(byte val, int x, int y, int z)
         {
             if (x < 0 || x >= _volX || y < 0 || y >= _volY || z < 0 || z >= _volZ)
                 return new Color32(8, 12, 22, 255);
-            byte val = _rawVolumeU8[(z * _volY + y) * _volX + x];
             byte r = (byte)Mathf.Min(255, val * 0.92f + 8);
             byte g = (byte)Mathf.Min(255, val * 1.02f + 12);
             byte b = (byte)Mathf.Min(255, val * 1.12f + 18);
@@ -1140,6 +1156,7 @@ namespace CryoSplat
 
         private IEnumerator QueryMedGemmaSelectedPick()
         {
+            if (_volume == null) yield break;
             if (!_hasSelection || _isQueryingBridge) yield break;
             _isQueryingBridge = true;
             _medGemmaResponse = "Sending tri-plane (XY + XZ + YZ) Cryo-ET slices + tissue & consensus context to local Apple MLX MedGemma 2...";
@@ -1730,11 +1747,16 @@ namespace CryoSplat
                 }
 
                 GUILayout.Space(4);
-                GUILayout.BeginHorizontal();
-                DrawSliceBox("XY Slice", _sliceXY, 84);
-                DrawSliceBox("XZ Slice", _sliceXZ, 84);
-                DrawSliceBox("YZ Slice", _sliceYZ, 84);
-                GUILayout.EndHorizontal();
+                if (_volume == null)
+                    GUILayout.Label("Slices unavailable for this dataset", _smallStyle);
+                else
+                {
+                    GUILayout.BeginHorizontal();
+                    DrawSliceBox("XY Slice", _sliceXY, 84);
+                    DrawSliceBox("XZ Slice", _sliceXZ, 84);
+                    DrawSliceBox("YZ Slice", _sliceYZ, 84);
+                    GUILayout.EndHorizontal();
+                }
 
                 GUILayout.Space(5);
                 GUILayout.Label("Tag & Classify Citizen-Science Pick:", _labelStyle);
@@ -1758,7 +1780,7 @@ namespace CryoSplat
                 }
 
                 GUILayout.Space(5);
-                GUI.enabled = !_isQueryingBridge;
+                GUI.enabled = !_isQueryingBridge && _volume != null;
                 if (GUILayout.Button(_isQueryingBridge ? "Asking MedGemma 2 (MLX)..." : "Analyze XY+XZ+YZ with MedGemma 2 (MLX)", _activeBtnStyle, GUILayout.Height(22)))
                     StartCoroutine(QueryMedGemmaSelectedPick());
                 GUI.enabled = true;

@@ -366,9 +366,25 @@ namespace CryoSplat
             bool hadSelection = _hasSelection;
             Vector3 prevSelPos = _selectedUnityPos;
 
-            _activeDatasetIdx = idx;
             string prefix = _availablePrefixes[idx];
-
+            string baseDir = Path.Combine(Application.streamingAssetsPath, "CryoSplat");
+            CryoSplatManifest next;
+            SplatGPU[] splats;
+            try
+            {
+                next = JsonUtility.FromJson<CryoSplatManifest>(File.ReadAllText(Path.Combine(baseDir, $"{prefix}_manifest.json")));
+                if (next == null || next.subvol_shape_zyx?.Length != 3 || next.unity_bounds_xyz?.Length != 3)
+                    throw new InvalidDataException("Incomplete graphics manifest");
+                string binFile = !string.IsNullOrEmpty(next.files?.splat_bin) ? next.files.splat_bin : $"{prefix}_splats.bin";
+                splats = SplatReader.Load(Path.Combine(baseDir, binFile), next.metrics?.num_splats ?? 0);
+            }
+            catch (Exception e) when (e is IOException || e is InvalidDataException || e is ArgumentException ||
+                                      e is UnauthorizedAccessException || e is OverflowException || e is NotSupportedException)
+            {
+                Debug.LogError($"[CryoSplat] Cannot open {prefix}. {e.Message}");
+                return;
+            }
+            _activeDatasetIdx = idx;
             ReleaseBuffers();
             if (_gtRoot != null) Destroy(_gtRoot.gameObject);
             if (_dmRoot != null) Destroy(_dmRoot.gameObject);
@@ -380,10 +396,7 @@ namespace CryoSplat
             _tourIndex = -1;
             _darkMatterIndex = -1;
 
-            string baseDir = Path.Combine(Application.streamingAssetsPath, "CryoSplat");
-            _manifest = JsonUtility.FromJson<CryoSplatManifest>(File.ReadAllText(Path.Combine(baseDir, $"{prefix}_manifest.json")));
-
-            string binFile = (_manifest.files != null && !string.IsNullOrEmpty(_manifest.files.splat_bin)) ? _manifest.files.splat_bin : $"{prefix}_splats.bin";
+            _manifest = next;
             string rawFile = (_manifest.files != null && !string.IsNullOrEmpty(_manifest.files.volume_raw_u8)) ? _manifest.files.volume_raw_u8 : $"{prefix}_vol.raw";
 
             _volZ = _manifest.subvol_shape_zyx[0];
@@ -391,14 +404,9 @@ namespace CryoSplat
             _volX = _manifest.subvol_shape_zyx[2];
             _halfBounds = new Vector3(_manifest.unity_bounds_xyz[0] * 0.5f, _manifest.unity_bounds_xyz[1] * 0.5f, _manifest.unity_bounds_xyz[2] * 0.5f);
 
-            byte[] bytes = File.ReadAllBytes(Path.Combine(baseDir, binFile));
             int stride = Marshal.SizeOf<SplatGPU>();
-            _splatCount = bytes.Length / stride;
-            _splatsCpu = new SplatGPU[_splatCount];
-
-            GCHandle handle = GCHandle.Alloc(_splatsCpu, GCHandleType.Pinned);
-            try { Marshal.Copy(bytes, 0, handle.AddrOfPinnedObject(), _splatCount * stride); }
-            finally { handle.Free(); }
+            _splatsCpu = splats;
+            _splatCount = splats.Length;
 
             string volPath = Path.Combine(baseDir, rawFile);
             if (File.Exists(volPath)) _rawVolumeU8 = File.ReadAllBytes(volPath);

@@ -9,6 +9,7 @@
 *.pth
 *.raw
 *.bin
+*.csz
 *.ply
 *.glb
 *.fbx

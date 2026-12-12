@@ -243,7 +243,33 @@ namespace CryoSplat
 
         // All 7 real Blender PDB prefabs + shared instanced materials per class/mode
         private readonly Dictionary<string, GameObject> _pdbPrefabs = new Dictionary<string, GameObject>();
+        // Only materials created by this explorer enter this cache.
+        private readonly Dictionary<(string, int, int), Material> _markerMaterials =
+            new Dictionary<(string, int, int), Material>();
+
+        private Material MarkerMaterial(string palette, int slot, int mode, Material template, Color tint)
+        {
+            var key = (palette, slot, mode);
+            if (_markerMaterials.TryGetValue(key, out Material cached)) return cached;
+            var m = new Material(template);
+            m.enableInstancing = true;
+            if (mode == 1) tint.a = 0.40f;
+            m.SetColor("_BaseColor", tint);
+            m.SetFloat("_Smoothness", mode == 1 ? 0.80f : mode == 2 ? 0.62f : 0.68f);
+            m.SetColor("_EmissionColor", tint * (mode == 1 ? 0.35f : mode == 2 ? 0.14f : 0.30f));
+            m.EnableKeyword("_EMISSION");
+            _markerMaterials.Add(key, m);
+            return m;
+        }
+
+        private void ReleaseMarkerMaterials()
+        {
+            foreach (var m in _markerMaterials.Values) Destroy(m);
+            _markerMaterials.Clear();
+        }
+
         private Transform _gtRoot;
+        private Material _beaconMaterial, _boundsMaterial;
         private Transform _dmRoot;
         private Transform _citizenRoot;
         private LineRenderer _bboxLine;
@@ -311,6 +337,7 @@ namespace CryoSplat
         {
             ReleaseBuffers();
             if (_splatMat != null) Destroy(_splatMat);
+            ReleaseMarkerMaterials();
             if (_sliceXY != null) Destroy(_sliceXY);
             if (_sliceXZ != null) Destroy(_sliceXZ);
             if (_sliceYZ != null) Destroy(_sliceYZ);
@@ -325,6 +352,10 @@ namespace CryoSplat
         private void ReleaseBuffers()
         {
             _splatBuffer?.Release(); _splatBuffer = null;
+            if (_boundsMaterial != null) Destroy(_boundsMaterial);
+            _boundsMaterial = null;
+            if (_beaconMaterial != null) Destroy(_beaconMaterial);
+            _beaconMaterial = null;
             _sortBuffer?.Release(); _sortBuffer = null;
         }
 
@@ -534,6 +565,7 @@ namespace CryoSplat
             Material beaconMat = lineUnlitTemplate != null
                 ? new Material(lineUnlitTemplate)
                 : new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            _beaconMaterial = beaconMat;
             beaconMat.SetColor("_BaseColor", new Color(1.0f, 0.58f, 0.12f, 0.85f));
             beaconMat.color = new Color(1.0f, 0.58f, 0.12f, 0.85f);
 
@@ -587,27 +619,13 @@ namespace CryoSplat
                 : moleculeLitTemplate;
             if (tmpl == null) return;
 
-            // Share 2 GPU-instanced materials per macromolecule class so 436+ PDBs batch cleanly at 60+ FPS!
-            var sharedMats = new Dictionary<string, Material>();
             foreach (var meta in _gtRoot.GetComponentsInChildren<MoleculeTintMeta>(true))
             {
                 var renderers = meta.GetComponentsInChildren<Renderer>(true);
                 for (int i = 0; i < renderers.Length; i++)
                 {
-                    string slotKey = $"{meta.matKey}_{(i % 2)}_{ghost}";
-                    if (!sharedMats.TryGetValue(slotKey, out Material m))
-                    {
-                        m = new Material(tmpl);
-                        m.enableInstancing = true;
-                        Color c = (i % 2 == 0) ? meta.colA : meta.colB;
-                        if (ghost) c.a = 0.40f;
-                        m.SetColor("_BaseColor", c);
-                        m.SetFloat("_Smoothness", ghost ? 0.80f : 0.62f);
-                        m.SetColor("_EmissionColor", c * (ghost ? 0.35f : 0.14f));
-                        m.EnableKeyword("_EMISSION");
-                        sharedMats[slotKey] = m;
-                    }
-                    renderers[i].sharedMaterial = m;
+                    Color tint = i % 2 == 0 ? meta.colA : meta.colB;
+                    renderers[i].sharedMaterial = MarkerMaterial(meta.matKey, i % 2, ghost ? 1 : 2, tmpl, tint);
                 }
             }
         }
@@ -624,6 +642,7 @@ namespace CryoSplat
                 : new Material(Shader.Find("Universal Render Pipeline/Unlit"));
             mat.SetColor("_BaseColor", new Color(0.24f, 0.72f, 0.95f, 0.35f));
             mat.color = new Color(0.24f, 0.72f, 0.95f, 0.35f);
+            _boundsMaterial = mat;
             _bboxLine.sharedMaterial = mat;
 
             Vector3 b = _halfBounds;
@@ -1030,13 +1049,8 @@ namespace CryoSplat
                 var renderers = go.GetComponentsInChildren<Renderer>(true);
                 for (int i = 0; i < renderers.Length; i++)
                 {
-                    var m = new Material(moleculeLitTemplate);
-                    Color c = (i % 2 == 0) ? Color.Lerp(colA, new Color(1f, 0.88f, 0.30f), 0.4f) : colB;
-                    m.SetColor("_BaseColor", c);
-                    m.SetFloat("_Smoothness", 0.68f);
-                    m.SetColor("_EmissionColor", c * 0.30f);
-                    m.EnableKeyword("_EMISSION");
-                    renderers[i].sharedMaterial = m;
+                    Color tint = i % 2 == 0 ? Color.Lerp(colA, new Color(1f, 0.88f, 0.30f), 0.4f) : colB;
+                    renderers[i].sharedMaterial = MarkerMaterial(matKey, i % 2, 3, moleculeLitTemplate, tint);
                 }
             }
 

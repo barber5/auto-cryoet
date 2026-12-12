@@ -34,14 +34,14 @@ figcaption{font-size:12px;margin-bottom:5px;color:#b7cbe1}
 </style>
 <header><h1>CryoSplat</h1><small>Offline explorer</small><div class="grow"></div>
 <button id="reset" hidden>Back to CZI 10301</button>
-<label class="open">Open export<input type="file" multiple id="file" accept=".json,.raw"></label></header>
+<label class="open">Open files<input type="file" multiple id="file" accept=".json,.raw,.mrc,.map"></label></header>
 <p role="alert" id="note"></p>
 <main><div>
 <div id="stage">
 <canvas id="plot" tabindex="0" aria-label="Annotation view. Use arrow keys to rotate or select a point using Previous and Next."></canvas>
 <nav aria-label="View">
 <button data-view="3D">3D</button><button data-view="XY">XY</button><button data-view="XZ">XZ</button><button data-view="YZ">YZ</button>
-<div class="grow"></div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button>
+<div class="grow"></div><button hidden id="locator">Locator</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button>
 </nav>
 <footer><span id="how">Drag to rotate · Click to inspect</span><div class="grow"></div><output id="count"></output></footer>
 </div>
@@ -53,18 +53,25 @@ figcaption{font-size:12px;margin-bottom:5px;color:#b7cbe1}
 <aside>
 <section><small id="source">CZI 10301</small><h2 id="title">Annotation map</h2>
 <p class="muted" id="description"></p><div id="layers"></div></section>
-<section><div class="row"><label for="z">Z center</label><div class="grow"></div><output id="zout"></output></div>
+<section id="depthFilter"><div class="row"><label for="z">Z center</label><div class="grow"></div><output id="zout"></output></div>
 <input id="z" type="range" min="0" max="1000" value="500">
 <div class="row"><label for="width">Slab thickness</label><div class="grow"></div><output id="wout"></output></div>
 <input id="width" type="range" min="1" max="1000" value="1000"></section>
-<section><small>Point inspector</small><div aria-live="polite"><h2 id="selected">No point selected</h2><p id="index" class="muted"></p><output id="coords"></output></div>
+<section id="inspector"><small>Point inspector</small><div aria-live="polite"><h2 id="selected">No point selected</h2><p id="index" class="muted"></p><output id="coords"></output></div>
 <div class="row" style="margin-top:12px"><button id="prev">Previous</button><button id="next">Next</button></div></section>
 <section id="voxel" hidden><small>Slice center · XYZ</small><p><output id="cursor"></output></p>
-<div id="axes"></div><p class="muted">Click a slice to recenter. Each view covers 96 × 96 voxels. The border outside the crop is blue.</p></section>
-<section><small>Local files</small><p class="muted">Choose a v0.7 manifest and its matching .raw file together. Files stay on this device.</p></section>
+<div id="axes"></div>
+<section id="window" hidden><small>Display range</small>
+<p class="muted" id="contrast"></p>
+<div class="row"><label>Black <input id="black" type="number" step="any" style="width:96px"></label>
+<label>White <input id="white" type="number" step="any" style="width:96px"></label></div>
+<div class="row" style="margin-top:8px"><button id="apply">Apply</button><button id="defaultRange">Reset range</button></div>
+<p class="muted">Magenta marks non-finite values.</p></section><p class="muted">Click a slice to recenter. Each view covers 96 × 96 voxels. The border outside the crop is blue.</p></section>
+<section><small>Local files</small><p class="muted">Choose a single .mrc or .map volume, or a v0.7 manifest and its matching .raw file together. Files stay on this device.</p></section>
 </aside></main>
 <script>
 'use strict';
+/*MRC*/
 const bundled = /*POINTS*/;
 const $ = id => document.getElementById(id);
 const colors=['#7becde','#ffba7a','#c1aaff','#ff8899','#a8da80','#91baff'];
@@ -80,9 +87,13 @@ function install(rows,vol) {
   points=rows.map(([label,id,...p])=>({label,id,p}));
   bounds=[0,1,2].map(i=>vol?[0,vol.dims[i]-1]:points.reduce(([l,h],r)=>[Math.min(l,r.p[i]),Math.max(h,r.p[i])],[Infinity,-Infinity]));
   $('reset').hidden=!vol;
-  $('source').textContent=vol?'CryoSplat v0.7':'CZI 10301';
+  $('window').hidden=$('locator').hidden=!vol?.method;
+  $('black').value=$('white').value=$('contrast').textContent='';
+  $('locator').setAttribute('aria-pressed','false');
+  $('inspector').hidden=$('depthFilter').hidden=!points.length;
+  $('source').textContent=vol?.method?'MRC · mode '+vol.mode:vol?'CryoSplat v0.7':'CZI 10301';
   $('title').textContent=vol?vol.name:'Annotation map';
-  $('description').textContent=vol?'Crop voxels · Only this manifest’s markers are shown.':'Published point locations in source coordinates. Symbols indicate class, not physical size. No volume loaded.';
+  $('description').textContent=vol?.method?vol.dims.join(' × ')+' voxels · XYZ file indices · No annotations overlaid.':vol?'Crop voxels · Only this manifest’s markers are shown.':'Published point locations in source coordinates. Symbols indicate class, not physical size. No volume loaded.';
   groups=new Map();
   $('layers').replaceChildren();
   for(const row of points){
@@ -108,7 +119,8 @@ function install(rows,vol) {
       const box=document.createElement('input');box.type='range';box.setAttribute('aria-label','XYZ'[i]+' voxel');
       box.min=0;box.max=vol.dims[i]-1;
       box.oninput=()=>{cursor[i]=Number(box.value);readSlices()};
-      $('axes').append(box);
+      const label=document.createElement('label');
+      label.textContent='XYZ'[i];label.append(box);$('axes').append(label);
     }
   }
   $('width').value=1000;$('z').value=500;fit();
@@ -122,7 +134,7 @@ function refresh(){
   shown=points.filter(r=>r.group.visible&&(full||Math.abs(r.p[2]-z)<=width/2));
   if(!shown.includes(selected))selected=null;
   $('prev').disabled=$('next').disabled=!shown.length;
-  $('count').textContent=shown.length.toLocaleString()+' / '+points.length.toLocaleString();
+  $('count').textContent=volume?.method?'XYZ indices':shown.length.toLocaleString()+' / '+points.length.toLocaleString();
   inspect();draw();
 }
 function inspect(){
@@ -148,7 +160,11 @@ function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
   $('how').textContent=view==='3D'?'Drag to rotate · Click to inspect':'Click to inspect · +'+view[1]+' up';
-  const mid=bounds.map(([l,h])=>(l+h)/2),c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
+  if(!points.length)$('how').textContent='Gold lines mark the slice center';
+  plot.setAttribute('aria-label',volume?.method?'Volume view. Arrow keys rotate. Use the XYZ sliders for slices.':'Annotation view. Arrow keys rotate. Use Previous and Next to select a point.');
+  const local=volume?.method&&$('locator').getAttribute('aria-pressed')==='false';
+  const box=local?cursor.map(n=>[n-48.5,n+47.5]):bounds;
+  const mid=local?cursor:box.map(([l,h])=>(l+h)/2),c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
   function project(p){
     const [x,y,z]=p.map((v,i)=>v-mid[i]);
     if(view==='XY')return [x,y,z];
@@ -157,13 +173,48 @@ function draw(){
     const q=s*x+c*y;
     return [c*x-s*y,a*q-b*z,b*q+a*z];
   }
-  const corners=Array.from({length:8},(_,j)=>project(bounds.map((r,i)=>r[(j>>i)&1])));
+  const corners=Array.from({length:8},(_,j)=>project(box.map((r,i)=>r[(j>>i)&1])));
   const extent=i=>Math.max(1,...corners.map(p=>Math.abs(p[i])));
   const scale=zoom*Math.min((w-42)/(2*extent(0)),(h-126)/(2*extent(1)));
   const screen=([x,y,z])=>[w/2+x*scale,h/2+8-y*scale,z];
   ctx.strokeStyle='#405667';ctx.lineWidth=.8;
   for(let j=0;j<8;j++)for(const mask of [1,2,4])if(!(j&mask)){
     ctx.beginPath();ctx.moveTo(...screen(corners[j]).slice(0,2));ctx.lineTo(...screen(corners[j|mask]).slice(0,2));ctx.stroke();
+  }
+  if(local){
+    positions=[];
+    $('how').textContent=view==='3D'?'Drag to rotate · 96 voxels per axis':'+'+view[1]+' up · 96 voxels per axis';
+    if(!volume.cache)return;
+    // Split each sheet at the two crossing axes. Along a viewing ray, the
+    // number of viewer-facing half spaces increases at each crossing.
+    const [cx,cy]=screen(project(mid));
+    const vectors=mid.map((_,i)=>{
+      const q=mid.slice();q[i]++;
+      const [x,y,z]=screen(project(q));
+      return [x-cx,y-cy,z];
+    });
+    const parts=[];
+    axes.forEach(([i,j],n)=>{
+      if(view!=='3D'&&view!==['XY','XZ','YZ'][n])return;
+      const [ux,uy,uz]=vectors[i],[vx,vy,vz]=vectors[j];
+      if(Math.abs(ux*vy-uy*vx)<1e-6)return;
+      for(const u of [-1,1])for(const v of [-1,1]){
+        const rank=Number(u*uz>0)+Number(v*vz>0);
+        parts.push({rank,n,u,v,ux,uy,vx,vy});
+      }
+    });
+    for(const {n,u,v,ux,uy,vx,vy} of parts.sort((x,y)=>x.rank-y.rank)){
+      ctx.save();
+      ctx.transform(ux,uy,-vx,-vy,cx,cy);
+      ctx.imageSmoothingEnabled=false;
+      const left=u<0?0:48.5,top=v>0?0:47.5;
+      const width=u<0?48.5:47.5,height=v>0?47.5:48.5;
+      ctx.drawImage(planes[n],left,top,width,height,left-48.5,top-47.5,width,height);
+      ctx.strokeStyle=colors[n];ctx.lineWidth=1/scale;
+      ctx.strokeRect(left-48.5,top-47.5,width,height);
+      ctx.restore();
+    }
+    return;
   }
   if(volume){
     // The three highlighted segments intersect at the current slice centre.
@@ -220,6 +271,10 @@ for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>
 $('z').oninput=()=>{if($('width').value==='1000')$('width').value=200;refresh()};
 $('width').oninput=refresh;
 $('fit').onclick=fit;
+$('locator').onclick=()=>{
+  $('locator').setAttribute('aria-pressed',String($('locator').getAttribute('aria-pressed')!=='true'));
+  zoom=1;draw();
+};
 $('plus').onclick=()=>{zoom=Math.min(5,zoom*1.25);draw()};
 $('minus').onclick=()=>{zoom=Math.max(.5,zoom/1.25);draw()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
@@ -227,49 +282,95 @@ window.onresize=draw;
 
 // Keep at most one 96-row strip and the three output images in use per active request.
 async function readSlices(){
+  volume.cache=null;
   draw();
   const token=++sliceVersion, [cx,cy,cz]=cursor;
   const {dims:[w,h,d],file}=volume;
   $('cursor').textContent=cursor.join(' · ')+'  …';
-  [...$('axes').children].forEach((box,i)=>box.value=cursor[i]);
-  const images=planes.map(canvas=>{
-    const context=canvas.getContext('2d');context.clearRect(0,0,96,96);
-    const image=context.createImageData(96,96);
-    for(let i=0;i<image.data.length;i+=4)image.data.set([10,30,53,255],i);
-    return image;
+  $('axes').querySelectorAll('input').forEach((box,i)=>box.value=cursor[i]);
+  const {size=1,offset=0,method,little}=volume;
+  const samples=planes.map(canvas=>{
+    canvas.getContext('2d').clearRect(0,0,96,96);
+    return new Float64Array(96*96);
   });
-  const put=(plane,u,v,val)=>{
-    const i=4*((95-v)*96+u),p=images[plane].data;
-    p[i]=p[i+1]=p[i+2]=val;
-  };
+  const valid=planes.map(()=>new Uint8Array(96*96));
+  function put(plane,u,v,val){
+    const i=(95-v)*96+u;
+    samples[plane][i]=val;valid[plane][i]=1;
+  }
   let center;
   try{
     const y0=Math.max(0,cy-48),y1=Math.min(h,cy+48);
     for(let z=Math.max(0,cz-48);z<Math.min(d,cz+48);z++){
-      const start=(z*h+y0)*w,length=(y1-y0)*w;
-      const bytes=new Uint8Array(await file.slice(start,start+length).arrayBuffer());
+      const start=offset+(z*h+y0)*w*size,length=(y1-y0)*w*size;
+      const buffer=await file.slice(start,start+length).arrayBuffer();
       if(token!==sliceVersion)return;
-      if(bytes.length!==length)throw Error('Incomplete slice data');
+      if(buffer.byteLength!==length)throw Error('Incomplete slice data');
+      const data=new DataView(buffer);
+      const at=method?i=>data[method](i*size,little):i=>data.getUint8(i);
       for(let y=y0;y<y1;y++){
         const row=(y-y0)*w;
-        put(2,y-cy+48,z-cz+48,bytes[row+cx]);
+        put(2,y-cy+48,z-cz+48,at(row+cx));
         if(z===cz||y===cy)for(let x=Math.max(0,cx-48);x<Math.min(w,cx+48);x++){
-          if(z===cz)put(0,x-cx+48,y-cy+48,bytes[row+x]);
-          if(y===cy)put(1,x-cx+48,z-cz+48,bytes[row+x]);
+          if(z===cz)put(0,x-cx+48,y-cy+48,at(row+x));
+          if(y===cy)put(1,x-cx+48,z-cz+48,at(row+x));
         }
       }
-      if(z===cz)center=bytes[(cy-y0)*w+cx];
+      if(z===cz)center=at((cy-y0)*w+cx);
     }
-    images.forEach((im,i)=>{
-      const c=planes[i].getContext('2d');c.putImageData(im,0,0);
-      c.fillStyle='#ffc570';
-      for(const delta of [-7,3]){c.fillRect(48+delta,47,5,1);c.fillRect(48,47+delta,1,5)}
-    });
+    volume.cache={samples,valid};
+    if(method&&!volume.initial){
+      if(volume.low===null){
+        let low=Infinity,high=-Infinity;
+        samples.forEach((plane,i)=>plane.forEach((x,j)=>{
+          if(valid[i][j]&&Number.isFinite(x)){low=Math.min(low,x);high=Math.max(high,x)}
+        }));
+        if(!Number.isFinite(low)){low=0;high=1;volume.description='fallback range'}
+        if(low===high){low-=Math.max(1,Math.abs(low)*.01);high+=Math.max(1,Math.abs(high)*.01)}
+        volume.low=low;volume.high=high;
+      }
+      volume.initial=[volume.low,volume.high];syncRange();
+    }
+    paint();
     $('cursor').textContent=cursor.join(' · ')+'   value '+center;
   }catch(err){
-    if(token===sliceVersion)$('cursor').textContent='Slice read failed. Reopen the export.';
+    if(token===sliceVersion)$('cursor').textContent='Slice read failed. Reopen the file.';
   }
 }
+function paint(){
+  const {low=0,high=255,cache}=volume;
+  if(!cache)return;
+  planes.forEach((canvas,i)=>{
+    const ctx=canvas.getContext('2d'),image=ctx.createImageData(96,96);
+    cache.samples[i].forEach((val,j)=>{
+      const p=image.data;
+      if(!cache.valid[i][j])p.set([10,30,53,255],j*4);
+      else if(!Number.isFinite(val))p.set([255,0,255,255],j*4);
+      else {
+        const gray=Math.round(255*(val-low)/(high-low));
+        p[j*4]=p[j*4+1]=p[j*4+2]=gray;p[j*4+3]=255;
+      }
+    });
+    ctx.putImageData(image,0,0);
+    ctx.fillStyle='#ffc570';
+    for(const delta of [-7,3]){ctx.fillRect(48+delta,47,5,1);ctx.fillRect(48,47+delta,1,5)}
+  });
+  draw();
+}
+function syncRange(){
+  $('black').value=volume.low;$('white').value=volume.high;
+  $('contrast').textContent=volume.description;
+}
+$('apply').onclick=()=>{
+  if(!volume?.initial)return;
+  const low=$('black').valueAsNumber,high=$('white').valueAsNumber;
+  if(!(high>low&&Number.isFinite(high-low))){$('contrast').textContent='White must be greater than black.';return}
+  volume.low=low;volume.high=high;$('contrast').textContent='Custom range';paint();
+};
+$('defaultRange').onclick=()=>{
+  if(!volume?.initial)return;
+  [volume.low,volume.high]=volume.initial;syncRange();paint();
+};
 planes.forEach((canvas,i)=>canvas.onclick=e=>{
   if(!volume)return;
   const [a,b]=axes[i],u=Math.floor(e.offsetX*96/canvas.clientWidth),v=95-Math.floor(e.offsetY*96/canvas.clientHeight);
@@ -282,6 +383,11 @@ async function openFiles(files){
   const version=++generation;
   $('note').textContent='';
   try{
+    if(files.length===1&&/\.(mrc|map)$/i.test(files[0].name)){
+      const vol=await openMRC(files[0]);
+      if(version===generation)install([],vol);
+      return;
+    }
     const meta=files.find(f=>f.name.toLowerCase().endsWith('.json'));
     if(files.length!==2||!meta||meta.size>16*1024*1024)throw Error('Choose one JSON manifest (up to 16 MiB) and one raw file.');
     const m=JSON.parse(await meta.text());

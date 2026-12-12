@@ -27,6 +27,7 @@ def build(destination):
     points = read_layers()
     data = json.dumps(points, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
     template = (HERE / "index.template.html").read_text(encoding="utf8")
+    template = template.replace("/*MRC*/", (HERE / "mrc.js").read_text(encoding="utf8"))
     assert template.count("/*POINTS*/") == 1
     with destination.open("x", encoding="utf8") as output:
         output.write(template.replace("/*POINTS*/", data))

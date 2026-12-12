@@ -23,6 +23,7 @@ async function run(){
   async function verify(x,y,z){
     const label=[x,y,z].join(' · ')+'   value '+value(x,y,z);
     await p.waitForFunction(s=>document.getElementById('cursor').textContent===s,label,{timeout:5000});
+    assert.deepEqual(await p.locator('#axes input').evaluateAll(items=>items.map(el=>el.valueAsNumber)),[x,y,z]);
     const views=await p.locator('figure canvas').evaluateAll(cs=>cs.map(c=>Array.from(c.getContext('2d').getImageData(0,0,96,96).data)));
     for(let j=0;j<3;j++)for(let v=0;v<96;v++)for(let u=0;u<96;u++){
       const a=u-48,b=47-v;

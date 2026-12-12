@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CryoSplat · Offline explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e7eef5;background:#0b1118;font:14px/1.5 system-ui,sans-serif;color-scheme:dark}
+header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:16px 3vw;border-bottom:1px solid #273441}h1{font-size:19px;letter-spacing:-.5px;margin:0 12px 0 0}
+h2{font-size:16px;margin:0 0 8px;overflow-wrap:anywhere}p{margin:6px 0}small,footer,.muted{color:#a5b7ca}
+small{font:11px ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase}
+button,.open{font:inherit;color:inherit;background:#172331;border:1px solid #34475a;border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover,.open:hover{border-color:#83ded2}button[aria-pressed=true],.open{background:#91eadc;color:#0b2928;border-color:transparent}
+button:disabled{opacity:.4;cursor:default}input{accent-color:#91eadc}input[type=range]{width:100%;margin:8px 0}
+:focus-visible,.open:focus-within{outline:2px solid white;outline-offset:3px}.grow{flex:1}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:20px 3vw}
+#stage{position:relative;background:radial-gradient(ellipse at 50% 46%,#162536,#070d13);border-radius:12px;overflow:hidden;border:1px solid #28394a}
+nav{padding:14px;position:absolute;top:0;left:0;right:0}canvas{display:block;touch-action:none}
+#plot{width:100%;height:clamp(460px,74vh,1000px);cursor:crosshair}
+footer{position:absolute;bottom:0;left:0;right:0;padding:12px 16px;font-size:12px;background:#0b1118cc;pointer-events:none}
+body.loaded #plot{height:clamp(350px,calc(85vh - 24vw),650px)}
+aside{min-width:0}section{padding:15px 0;border-bottom:1px solid #283746}section:first-child{padding-top:4px}
+output,code{font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums}output{color:#a9f0e7}
+#layers label{display:flex;gap:7px;align-items:center;padding:6px 0;overflow-wrap:anywhere}
+#layers b{margin-left:auto}#layers span{max-width:190px}
+#note{color:#ffbe8c;padding:0 3vw}#note:empty{display:none}
+#slices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+#slices[hidden],section[hidden],button[hidden]{display:none}
+figure{margin:0;min-width:0}figure canvas{width:100%;image-rendering:pixelated;cursor:crosshair}
+figcaption{font-size:12px;margin-bottom:5px;color:#b7cbe1}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+@media(max-width:820px){main{grid-template-columns:1fr}#plot{height:54vh;min-height:390px}nav{padding:8px;gap:4px}nav button{font-size:12px;padding:5px 8px}header small{display:none}}
+</style>
+<header><h1>CryoSplat</h1><small>Offline explorer</small><div class="grow"></div>
+<button id="reset" hidden>Back to CZI 10301</button>
+<label class="open">Open export<input type="file" multiple id="file" accept=".json,.raw"></label></header>
+<p role="alert" id="note"></p>
+<main><div>
+<div id="stage">
+<canvas id="plot" tabindex="0" aria-label="Annotation view. Use arrow keys to rotate or select a point using Previous and Next."></canvas>
+<nav aria-label="View">
+<button data-view="3D">3D</button><button data-view="XY">XY</button><button data-view="XZ">XZ</button><button data-view="YZ">YZ</button>
+<div class="grow"></div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button>
+</nav>
+<footer><span id="how">Drag to rotate · Click to inspect</span><div class="grow"></div><output id="count"></output></footer>
+</div>
+<div id="slices" hidden>
+<figure><figcaption>XY · +Y up</figcaption><canvas width="96" height="96"></canvas></figure>
+<figure><figcaption>XZ · +Z up</figcaption><canvas width="96" height="96"></canvas></figure>
+<figure><figcaption>YZ · +Z up</figcaption><canvas width="96" height="96"></canvas></figure>
+</div></div>
+<aside>
+<section><small id="source">CZI 10301</small><h2 id="title">Annotation map</h2>
+<p class="muted" id="description"></p><div id="layers"></div></section>
+<section><div class="row"><label for="z">Z center</label><div class="grow"></div><output id="zout"></output></div>
+<input id="z" type="range" min="0" max="1000" value="500">
+<div class="row"><label for="width">Slab thickness</label><div class="grow"></div><output id="wout"></output></div>
+<input id="width" type="range" min="1" max="1000" value="1000"></section>
+<section><small>Point inspector</small><div aria-live="polite"><h2 id="selected">No point selected</h2><p id="index" class="muted"></p><output id="coords"></output></div>
+<div class="row" style="margin-top:12px"><button id="prev">Previous</button><button id="next">Next</button></div></section>
+<section id="voxel" hidden><small>Slice center · XYZ</small><p><output id="cursor"></output></p>
+<div id="axes"></div><p class="muted">Click a slice to recenter. Each view covers 96 × 96 voxels. The border outside the crop is blue.</p></section>
+<section><small>Local files</small><p class="muted">Choose a v0.7 manifest and its matching .raw file together. Files stay on this device.</p></section>
+</aside></main>
+<script>
+'use strict';
+const bundled = /*POINTS*/;
+const $ = id => document.getElementById(id);
+const colors=['#7becde','#ffba7a','#c1aaff','#ff8899','#a8da80','#91baff'];
+const plot=$('plot'), ctx=plot.getContext('2d');
+const planes=[...document.querySelectorAll('figure canvas')];
+const axes=[[0,1],[0,2],[1,2]];
+const fmt=n=>String(+n.toFixed(4));
+let points, groups, shown, selected, positions, bounds, view, yaw, pitch, zoom, drag;
+let volume=null, cursor, generation=0, sliceVersion=0;
+function install(rows,vol) {
+  volume=vol; sliceVersion++; selected=null;
+  document.body.classList.toggle("loaded",!!vol);
+  points=rows.map(([label,id,...p])=>({label,id,p}));
+  bounds=[0,1,2].map(i=>vol?[0,vol.dims[i]-1]:points.reduce(([l,h],r)=>[Math.min(l,r.p[i]),Math.max(h,r.p[i])],[Infinity,-Infinity]));
+  $('reset').hidden=!vol;
+  $('source').textContent=vol?'CryoSplat v0.7':'CZI 10301';
+  $('title').textContent=vol?vol.name:'Annotation map';
+  $('description').textContent=vol?'Crop voxels · Only this manifest’s markers are shown.':'Published point locations in source coordinates. Symbols indicate class, not physical size. No volume loaded.';
+  groups=new Map();
+  $('layers').replaceChildren();
+  for(const row of points){
+    if(!groups.has(row.label)){
+      const group={visible:true,count:0,number:groups.size};
+      groups.set(row.label,group);
+      const label=document.createElement('label'), box=document.createElement('input'), name=document.createElement('span');
+      box.type='checkbox';box.checked=true;
+      box.onchange=()=>{group.visible=box.checked;refresh()};
+      group.symbol=group.number%2?'◆':'●';
+      group.color=colors[group.number%colors.length];
+      name.textContent=group.symbol+' '+row.label;name.style.color=group.color;
+      group.total=document.createElement('b');label.append(box,name,group.total);$('layers').append(label);
+    }
+    row.group=groups.get(row.label);row.group.count++;
+  }
+  for(const g of groups.values())g.total.textContent=g.count;
+  $('slices').hidden=$('voxel').hidden=!vol;
+  $('axes').replaceChildren();
+  if(vol){
+    cursor=vol.dims.map(n=>Math.floor(n/2));
+    for(let i=0;i<3;i++){
+      const box=document.createElement('input');box.type='range';box.setAttribute('aria-label','XYZ'[i]+' voxel');
+      box.min=0;box.max=vol.dims[i]-1;
+      box.oninput=()=>{cursor[i]=Number(box.value);readSlices()};
+      $('axes').append(box);
+    }
+  }
+  $('width').value=1000;$('z').value=500;fit();
+  if(vol)readSlices();
+}
+function fit(){zoom=1;yaw=-.42;pitch=.74;view='3D';refresh()}
+function refresh(){
+  const [lo,hi]=bounds[2],z=lo+(hi-lo)*$('z').value/1000;
+  const full=$('width').value==='1000', width=(hi-lo)*$('width').value/1000;
+  $('zout').textContent=full?'—':fmt(z);$('wout').textContent=full?'All':fmt(width);
+  shown=points.filter(r=>r.group.visible&&(full||Math.abs(r.p[2]-z)<=width/2));
+  if(!shown.includes(selected))selected=null;
+  $('prev').disabled=$('next').disabled=!shown.length;
+  $('count').textContent=shown.length.toLocaleString()+' / '+points.length.toLocaleString();
+  inspect();draw();
+}
+function inspect(){
+  $('selected').textContent=selected?selected.label:'No point selected';
+  $('index').textContent=selected?(volume?'Manifest row ':'Source line ')+selected.id:'Choose a marker or use Next.';
+  $('coords').textContent=selected?'XYZ  '+selected.p.map(fmt).join('   '):'';
+}
+function choose(r){
+  selected=r;inspect();draw();
+  if(volume&&r){cursor=r.p.map((v,i)=>Math.min(volume.dims[i]-1,Math.max(0,Math.round(v))));readSlices()}
+}
+function step(n){
+  if(!shown.length)return;
+  const start=selected?shown.indexOf(selected):(n>0?-1:0);
+  choose(shown[(start+n+shown.length)%shown.length]);
+}
+function draw(){
+  if(!points)return;
+  const w=plot.clientWidth,h=plot.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+  if(plot.width!==Math.round(w*dpr)||plot.height!==Math.round(h*dpr)){
+    plot.width=Math.round(w*dpr);plot.height=Math.round(h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
+  $('how').textContent=view==='3D'?'Drag to rotate · Click to inspect':'Click to inspect · +'+view[1]+' up';
+  const mid=bounds.map(([l,h])=>(l+h)/2),c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
+  function project(p){
+    const [x,y,z]=p.map((v,i)=>v-mid[i]);
+    if(view==='XY')return [x,y,z];
+    if(view==='XZ')return [x,z,-y];
+    if(view==='YZ')return [y,z,x];
+    const q=s*x+c*y;
+    return [c*x-s*y,a*q-b*z,b*q+a*z];
+  }
+  const corners=Array.from({length:8},(_,j)=>project(bounds.map((r,i)=>r[(j>>i)&1])));
+  const extent=i=>Math.max(1,...corners.map(p=>Math.abs(p[i])));
+  const scale=zoom*Math.min((w-42)/(2*extent(0)),(h-126)/(2*extent(1)));
+  const screen=([x,y,z])=>[w/2+x*scale,h/2+8-y*scale,z];
+  ctx.strokeStyle='#405667';ctx.lineWidth=.8;
+  for(let j=0;j<8;j++)for(const mask of [1,2,4])if(!(j&mask)){
+    ctx.beginPath();ctx.moveTo(...screen(corners[j]).slice(0,2));ctx.lineTo(...screen(corners[j|mask]).slice(0,2));ctx.stroke();
+  }
+  if(volume){
+    // The three highlighted segments intersect at the current slice centre.
+    ctx.strokeStyle='#ffc570';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    for(let i=0;i<3;i++){
+      const q=cursor.slice();q[i]=0;
+      ctx.beginPath();ctx.moveTo(...screen(project(q)).slice(0,2));
+      q[i]=volume.dims[i]-1;ctx.lineTo(...screen(project(q)).slice(0,2));ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    const [x,y]=screen(project(cursor));ctx.fillStyle='#ffc570';ctx.fillRect(x-3,y-3,6,6);
+  }
+  positions=shown.map(row=>({row,p:screen(project(row.p))})).sort((x,y)=>x.p[2]-y.p[2]);
+  const depth=extent(2);
+  const radius=Math.max(2.2,Math.min(4,w/235));
+  for(const {row,p:[x,y,z]} of positions){
+    ctx.fillStyle=row.group.color;ctx.globalAlpha=.7+.28*z/depth;
+    ctx.beginPath();
+    if(row.group.number%2){ctx.moveTo(x,y-radius*1.35);ctx.lineTo(x+radius*1.35,y);ctx.lineTo(x,y+radius*1.35);ctx.lineTo(x-radius*1.35,y);ctx.closePath()}
+    else ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(selected){
+    const [x,y]=screen(project(selected.p));
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.stroke();
+  }
+}
+function rotate(dx,dy){view='3D';yaw+=dx;pitch+=dy;draw()}
+plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:false}};
+plot.onpointermove=e=>{
+  if(!drag)return;
+  const x=e.clientX-drag.x,y=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(x,y)<4)return;
+  drag={x:e.clientX,y:e.clientY,moved:true};rotate(x*.009,y*.009);
+};
+plot.onpointercancel=()=>{drag=null};
+plot.onpointerup=e=>{
+  if(drag&&!drag.moved){
+    let best=10,hit=null;
+    for(const {row,p} of positions){
+      const d=Math.hypot(p[0]-e.offsetX,p[1]-e.offsetY);
+      if(d<=best){best=d;hit=row}
+    }
+    choose(hit);
+  }
+  drag=null;
+};
+plot.onkeydown=e=>{
+  const dir={ArrowRight:[.1,0],ArrowLeft:[-.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
+  if(dir){e.preventDefault();rotate(...dir)}
+};
+for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>{view=button.dataset.view;draw()};
+$('z').oninput=()=>{if($('width').value==='1000')$('width').value=200;refresh()};
+$('width').oninput=refresh;
+$('fit').onclick=fit;
+$('plus').onclick=()=>{zoom=Math.min(5,zoom*1.25);draw()};
+$('minus').onclick=()=>{zoom=Math.max(.5,zoom/1.25);draw()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+window.onresize=draw;
+
+// Keep at most one 96-row strip and the three output images in use per active request.
+async function readSlices(){
+  draw();
+  const token=++sliceVersion, [cx,cy,cz]=cursor;
+  const {dims:[w,h,d],file}=volume;
+  $('cursor').textContent=cursor.join(' · ')+'  …';
+  [...$('axes').children].forEach((box,i)=>box.value=cursor[i]);
+  const images=planes.map(canvas=>{
+    const context=canvas.getContext('2d');context.clearRect(0,0,96,96);
+    const image=context.createImageData(96,96);
+    for(let i=0;i<image.data.length;i+=4)image.data.set([10,30,53,255],i);
+    return image;
+  });
+  const put=(plane,u,v,val)=>{
+    const i=4*((95-v)*96+u),p=images[plane].data;
+    p[i]=p[i+1]=p[i+2]=val;
+  };
+  let center;
+  try{
+    const y0=Math.max(0,cy-48),y1=Math.min(h,cy+48);
+    for(let z=Math.max(0,cz-48);z<Math.min(d,cz+48);z++){
+      const start=(z*h+y0)*w,length=(y1-y0)*w;
+      const bytes=new Uint8Array(await file.slice(start,start+length).arrayBuffer());
+      if(token!==sliceVersion)return;
+      if(bytes.length!==length)throw Error('Incomplete slice data');
+      for(let y=y0;y<y1;y++){
+        const row=(y-y0)*w;
+        put(2,y-cy+48,z-cz+48,bytes[row+cx]);
+        if(z===cz||y===cy)for(let x=Math.max(0,cx-48);x<Math.min(w,cx+48);x++){
+          if(z===cz)put(0,x-cx+48,y-cy+48,bytes[row+x]);
+          if(y===cy)put(1,x-cx+48,z-cz+48,bytes[row+x]);
+        }
+      }
+      if(z===cz)center=bytes[(cy-y0)*w+cx];
+    }
+    images.forEach((im,i)=>{
+      const c=planes[i].getContext('2d');c.putImageData(im,0,0);
+      c.fillStyle='#ffc570';
+      for(const delta of [-7,3]){c.fillRect(48+delta,47,5,1);c.fillRect(48,47+delta,1,5)}
+    });
+    $('cursor').textContent=cursor.join(' · ')+'   value '+center;
+  }catch(err){
+    if(token===sliceVersion)$('cursor').textContent='Slice read failed. Reopen the export.';
+  }
+}
+planes.forEach((canvas,i)=>canvas.onclick=e=>{
+  if(!volume)return;
+  const [a,b]=axes[i],u=Math.floor(e.offsetX*96/canvas.clientWidth),v=95-Math.floor(e.offsetY*96/canvas.clientHeight);
+  const x=cursor[a]+u-48,y=cursor[b]+v-48;
+  if(x<0||y<0||x>=volume.dims[a]||y>=volume.dims[b])return;
+  cursor[a]=x;cursor[b]=y;readSlices();
+});
+const triple=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+async function openFiles(files){
+  const version=++generation;
+  $('note').textContent='';
+  try{
+    const meta=files.find(f=>f.name.toLowerCase().endsWith('.json'));
+    if(files.length!==2||!meta||meta.size>16*1024*1024)throw Error('Choose one JSON manifest (up to 16 MiB) and one raw file.');
+    const m=JSON.parse(await meta.text());
+    if(version!==generation)return;
+    const file=files.find(f=>f!==meta);
+    if(m.schema!=='cryosplat-v0.7'||file.name!==m.files?.volume_raw_u8||!file.name.toLowerCase().endsWith('.raw'))
+      throw Error('Expected a v0.7 manifest and the raw filename it specifies.');
+    const shape=m.subvol_shape_zyx;
+    if(!triple(shape)||!shape.every(x=>Number.isInteger(x)&&x>=1&&x<=65536)||shape[0]*shape[1]*shape[2]!==file.size)
+      throw Error('Raw byte count or volume dimensions are invalid.');
+    const dims=[...shape].reverse();
+    const rows=(m.ground_truth_picks??[]).map((r,i)=>{
+      if(typeof r.class_name!=='string'||!triple(r.subvol_vox)||r.subvol_vox.some((x,j)=>x<0||x>=dims[j]))
+        throw Error('Invalid annotation coordinates in manifest.');
+      return [r.class_name,i+1,...r.subvol_vox];
+    });
+    install(rows,{dims,file,name:file.name});
+  }catch(err){if(version===generation)$('note').textContent='File not opened. '+err.message}
+}
+$('file').onchange=e=>{openFiles([...e.target.files]);e.target.value=''};
+$('reset').onclick=()=>{generation++;$('note').textContent='';install(bundled,null)};
+install(bundled,null);
+</script>
+</html>

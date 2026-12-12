@@ -110,6 +110,17 @@ Shader "CryoSplat/VolumetricGaussian"
                 half2  shapeMeta  : TEXCOORD6; // x=sigmaCut, y=planarity
             };
 
+            // BEGIN peak helper
+            // Every radial weight is <= 1 and 1-exp(-x) <= x for x >= 0.
+            // Leave headroom for half rounding at the fragment discard cutoffs.
+            bool InvisiblePeak(float peak, int style, float radiative)
+            {
+                if (style == 0) return peak * 2.4f < 0.0118f;
+                if (style == 1) return peak * (radiative > 0.5f ? 1.45f : 1.0f) < 0.0078f;
+                return peak * (radiative > 0.5f ? 1.35f : 1.0f) < 0.0049f;
+            }
+            // END peak helper
+
             float3x3 QuatToMat(float4 q)
             {
                 q = normalize(q);
@@ -229,6 +240,61 @@ Shader "CryoSplat/VolumetricGaussian"
                 float sigmaRay = rsqrt(max(dot(invS, invS), 1e-6));
                 float r2Factor = (_UseR2Radiative > 0.5) ? clamp(2.506628 * sigmaRay * 1.8, 0.22, 3.0) : 1.0;
 
+                float tNorm = saturate((s.scalarDensity - _DensityMin) / max(0.001, _DensityMax - _DensityMin));
+                float tCurve = pow(tNorm, _Gamma);
+
+                // Optical density / alpha curve per render style
+                float surfaceBoost = lerp(0.62, 1.38, s.gradMag);
+                float cohFade = (_RenderStyle == 2) ? 1.0 : smoothstep(max(0.0, _CoherenceMin - 0.08), min(1.0, _CoherenceMin + 0.22), s.coherence);
+
+                float alpha;
+                if (_RenderStyle == 0)
+                {
+                    // Sculpted opaque-core surface ramp: strong solid surfaces, crisp cutoff on faint background haze
+                    alpha = (0.28 + 1.55 * pow(tCurve, 0.72)) * s.amp * surfaceBoost * r2Factor * cohFade * _OpacityGain;
+                }
+                else if (_RenderStyle == 1)
+                {
+                    // Translucent glass volumetric: clean semi-transparent shells without foggy milkiness
+                    alpha = (0.04 + 0.72 * tCurve) * s.amp * surfaceBoost * r2Factor * cohFade * _OpacityGain;
+                }
+                else
+                {
+                    // Legacy Soft Cloud (v0.6)
+                    alpha = (0.05 + 0.62 * tCurve) * s.amp * surfaceBoost * r2Factor * _OpacityGain;
+                }
+
+                if (_ColorMode == 4 && cid == 0)
+                {
+                    alpha *= (_RenderStyle == 0) ? 0.045 : 0.14;
+                }
+                if (_ColorMode == 4 && (cid == 7 || cid == 8))
+                {
+                    alpha *= 1.45;
+                }
+                if (_ColorMode == 5)
+                {
+                    if (cid == 8) alpha = alpha * 2.2 + 0.28;
+                    else if (cid == 0) alpha *= saturate(tCurve * 1.15);
+                    else if (cid == 7) alpha *= 0.18;
+                    else alpha *= 0.08;
+                }
+
+                float highlight = 0.0;
+                if (_HighlightRadius > 0.01)
+                {
+                    float d = length(s.pos - _HighlightPos);
+                    if (d < _HighlightRadius)
+                    {
+                        float h = 1.0 - (d / _HighlightRadius);
+                        highlight = h;
+                        alpha += 0.35 * h;
+                    }
+                }
+
+                // All six vertices agree. Include selection highlighting before rejection.
+                if (InvisiblePeak(alpha, _RenderStyle, _UseR2Radiative)) return o;
+
                 // EWA perspective Jacobian into screen pixel space
                 float fx = 0.5 * abs(UNITY_MATRIX_P[0][0]) * _ScreenParams.x;
                 float fy = 0.5 * abs(UNITY_MATRIX_P[1][1]) * _ScreenParams.y;
@@ -277,9 +343,6 @@ Shader "CryoSplat/VolumetricGaussian"
                 o.uv = uvUnit * sigmaCut;
 
                 // Base scientific transfer function albedo
-                float tNorm = saturate((s.scalarDensity - _DensityMin) / max(0.001, _DensityMax - _DensityMin));
-                float tCurve = pow(tNorm, _Gamma);
-
                 float3 baseRgb;
                 if (_ColorMode == 0)
                 {
@@ -323,53 +386,8 @@ Shader "CryoSplat/VolumetricGaussian"
                 float3 tU = normalize(e1.x * camRightWS + e1.y * camUpWS);
                 float3 tV = normalize(e2.x * camRightWS + e2.y * camUpWS);
 
-                // Optical density / alpha curve per render style
-                float surfaceBoost = lerp(0.62, 1.38, s.gradMag);
-                float cohFade = (_RenderStyle == 2) ? 1.0 : smoothstep(max(0.0, _CoherenceMin - 0.08), min(1.0, _CoherenceMin + 0.22), s.coherence);
-
-                float alpha;
-                if (_RenderStyle == 0)
-                {
-                    // Sculpted opaque-core surface ramp: strong solid surfaces, crisp cutoff on faint background haze
-                    alpha = (0.28 + 1.55 * pow(tCurve, 0.72)) * s.amp * surfaceBoost * r2Factor * cohFade * _OpacityGain;
-                }
-                else if (_RenderStyle == 1)
-                {
-                    // Translucent glass volumetric: clean semi-transparent shells without foggy milkiness
-                    alpha = (0.04 + 0.72 * tCurve) * s.amp * surfaceBoost * r2Factor * cohFade * _OpacityGain;
-                }
-                else
-                {
-                    // Legacy Soft Cloud (v0.6)
-                    alpha = (0.05 + 0.62 * tCurve) * s.amp * surfaceBoost * r2Factor * _OpacityGain;
-                }
-
-                if (_ColorMode == 4 && cid == 0)
-                {
-                    alpha *= (_RenderStyle == 0) ? 0.045 : 0.14;
-                }
-                if (_ColorMode == 4 && (cid == 7 || cid == 8))
-                {
-                    alpha *= 1.45;
-                }
-                if (_ColorMode == 5)
-                {
-                    if (cid == 8) alpha = alpha * 2.2 + 0.28;
-                    else if (cid == 0) alpha *= saturate(tCurve * 1.15);
-                    else if (cid == 7) alpha *= 0.18;
-                    else alpha *= 0.08;
-                }
-
-                if (_HighlightRadius > 0.01)
-                {
-                    float d = length(s.pos - _HighlightPos);
-                    if (d < _HighlightRadius)
-                    {
-                        float h = 1.0 - (d / _HighlightRadius);
-                        baseRgb = lerp(baseRgb, float3(1.0, 0.96, 0.42), 0.55 * h);
-                        alpha += 0.35 * h;
-                    }
-                }
+                if (highlight > 0.0)
+                    baseRgb = lerp(baseRgb, float3(1.0, 0.96, 0.42), 0.55 * highlight);
 
                 // ChimeraX-style camera depth-cue factor (0 at foreground, 1 at far back of tomogram)
                 float nearCue = max(0.5, _FocusDepth - _VolumeRadius * 0.55);

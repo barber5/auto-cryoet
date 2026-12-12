@@ -1,5 +1,6 @@
 #pragma kernel CSComputeDepths
 #pragma kernel CSBitonicSort
+#pragma kernel CSLocalSort
 
 struct SplatGPU
 {
@@ -79,4 +80,41 @@ void CSBitonicSort(uint3 id : SV_DispatchThreadID)
             _SortBuffer[ixj] = a;
         }
     }
+}
+
+// Fuse all stages whose XOR partners stay in the same aligned tile.
+// K == 0 builds the initial alternating runs. Otherwise finish a global merge.
+// One thread owns both ends of a pair. No lane may exit before the barriers.
+#define TILE 512
+groupshared SortPair tilePairs[TILE];
+
+[numthreads(256, 1, 1)]
+void CSLocalSort(uint3 group : SV_GroupID, uint lane : SV_GroupIndex)
+{
+    uint baseIndex = group.x * TILE;
+    tilePairs[lane] = _SortBuffer[baseIndex + lane];
+    tilePairs[lane + TILE/2] = _SortBuffer[baseIndex + lane + TILE/2];
+    GroupMemoryBarrierWithGroupSync();
+
+    uint firstK = _BitonicK == 0 ? 2 : _BitonicK;
+    uint lastK = _BitonicK == 0 ? TILE : _BitonicK;
+    for (uint k = firstK; k <= lastK; k <<= 1)
+    {
+        for (uint j = min(k, (uint)TILE) >> 1; j > 0; j >>= 1)
+        {
+            uint left = lane + (lane & ~(j - 1u));
+            uint right = left + j;
+            SortPair a = tilePairs[left];
+            SortPair b = tilePairs[right];
+            bool descending = ((baseIndex + left) & k) == 0;
+            if (descending ? (a.depth < b.depth) : (a.depth > b.depth))
+            {
+                tilePairs[left] = b;
+                tilePairs[right] = a;
+            }
+            GroupMemoryBarrierWithGroupSync();
+        }
+    }
+    _SortBuffer[baseIndex + lane] = tilePairs[lane];
+    _SortBuffer[baseIndex + lane + TILE/2] = tilePairs[lane + TILE/2];
 }

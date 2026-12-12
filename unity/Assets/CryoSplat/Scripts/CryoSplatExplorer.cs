@@ -164,6 +164,8 @@ namespace CryoSplat
         [Header("Core Assets")]
         public Shader splatShader;
         public ComputeShader sortCompute;
+        [Tooltip("Fuse short bitonic passes in shared memory. Disable for the original global sort.")]
+        public bool useTiledSort = true;
         public Material moleculeLitTemplate;
         public Material moleculeGhostTemplate;
         public Material lineUnlitTemplate;
@@ -227,6 +229,9 @@ namespace CryoSplat
         private int _sortCount;
         private int _kernelDepths;
         private int _kernelBitonic;
+        private int _kernelLocal;
+        private bool _lastTiled;
+        private Matrix4x4 _lastSortTransform;
 
         private Vector3 _lastSortCamPos;
         private Vector3 _lastSortCamFwd;
@@ -419,6 +424,7 @@ namespace CryoSplat
             {
                 _kernelDepths = sortCompute.FindKernel("CSComputeDepths");
                 _kernelBitonic = sortCompute.FindKernel("CSBitonicSort");
+                _kernelLocal = sortCompute.HasKernel("CSLocalSort") ? sortCompute.FindKernel("CSLocalSort") : -1;
             }
 
             if (_sliceXY == null)
@@ -1373,8 +1379,13 @@ namespace CryoSplat
             Vector3 cp = _cam.transform.position;
             Vector3 cf = _cam.transform.forward;
 
+            Matrix4x4 model = transform.localToWorldMatrix;
+            bool tiled = useTiledSort && _kernelLocal >= 0 && _sortCount >= 512;
             bool camMoved = Vector3.SqrMagnitude(cp - _lastSortCamPos) >= 0.004f || Vector3.Dot(cf, _lastSortCamFwd) <= 0.9992f;
-            if (!_forceSort && (!camMoved || _framesSinceSort < 2)) return;
+            if (!_forceSort && tiled == _lastTiled && model.Equals(_lastSortTransform)
+                && (!camMoved || _framesSinceSort < 2)) return;
+            _lastSortTransform = model;
+            _lastTiled = tiled;
 
             _forceSort = false;
             _framesSinceSort = 0;
@@ -1388,18 +1399,28 @@ namespace CryoSplat
             sortCompute.SetInt("_SortCount", _sortCount);
             sortCompute.SetVector("_CamPos", cp);
             sortCompute.SetVector("_CamForward", cf);
-            sortCompute.SetMatrix("_LocalToWorld", transform.localToWorldMatrix);
+            sortCompute.SetMatrix("_LocalToWorld", model);
             sortCompute.Dispatch(_kernelDepths, groups, 1, 1);
 
             sortCompute.SetBuffer(_kernelBitonic, "_SortBuffer", _sortBuffer);
-            for (int k = 2; k <= _sortCount; k <<= 1)
+            // Both paths execute the same comparator network, including ties.
+            const int tileSize = 512;
+            int tile = tiled ? tileSize : 1;
+            if (tiled)
             {
-                for (int j = k >> 1; j > 0; j >>= 1)
+                sortCompute.SetBuffer(_kernelLocal, "_SortBuffer", _sortBuffer);
+                sortCompute.SetInt("_BitonicK", 0);
+                sortCompute.Dispatch(_kernelLocal, _sortCount / tileSize, 1, 1);
+            }
+            for (int k = tile * 2; k <= _sortCount; k <<= 1)
+            {
+                sortCompute.SetInt("_BitonicK", k);
+                for (int j = k >> 1; j >= tile; j >>= 1)
                 {
-                    sortCompute.SetInt("_BitonicK", k);
                     sortCompute.SetInt("_BitonicJ", j);
                     sortCompute.Dispatch(_kernelBitonic, groups, 1, 1);
                 }
+                if (tiled) sortCompute.Dispatch(_kernelLocal, _sortCount / tileSize, 1, 1);
             }
         }
 

@@ -1,0 +1,6 @@
+style 0 radiative false tested 70656 skipped 29732 false skips 0
+style 1 radiative false tested 70656 skipped 32756 false skips 0
+style 2 radiative false tested 70656 skipped 29716 false skips 0
+style 0 radiative true tested 70656 skipped 29732 false skips 0
+style 1 radiative true tested 70656 skipped 30217 false skips 0
+style 2 radiative true tested 70656 skipped 28092 false skips 0

@@ -28,6 +28,9 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
+/benchmarks/viewer/bin/
+/benchmarks/viewer/obj/
+
 # Unity build artifacts & generated caches
 unity/Library/
 unity/Temp/

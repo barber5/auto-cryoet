@@ -1,0 +1,6 @@
+1x1x1 open-full-ms=0.038 managed-bytes(full/strip)=96/28056 median/p95-ms(full,map,strip) 0.037/0.041 0.037/0.038 0.001/0.001
+17x53x101 open-full-ms=0.074 managed-bytes(full/strip)=91096/28952 median/p95-ms(full,map,strip) 0.044/0.047 0.114/0.137 0.031/0.040
+96x96x96 open-full-ms=0.285 managed-bytes(full/strip)=884824/37264 median/p95-ms(full,map,strip) 0.050/0.056 0.255/0.353 0.067/0.089
+224x224x144 open-full-ms=1.176 managed-bytes(full/strip)=7225432/49552 median/p95-ms(full,map,strip) 0.132/0.224 0.356/0.608 0.117/0.205
+512x512x512 open-full-ms=22.556 managed-bytes(full/strip)=134218024/77200 median/p95-ms(full,map,strip) 0.336/0.668 0.552/0.741 0.389/0.974
+PASS: all bytes, boundaries and invalid lengths

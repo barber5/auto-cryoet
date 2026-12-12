@@ -287,7 +287,7 @@ async function readSlices(){
   const token=++sliceVersion, [cx,cy,cz]=cursor;
   const {dims:[w,h,d],file}=volume;
   $('cursor').textContent=cursor.join(' · ')+'  …';
-  [...$('axes').children].forEach((box,i)=>box.value=cursor[i]);
+  $('axes').querySelectorAll('input').forEach((box,i)=>box.value=cursor[i]);
   const {size=1,offset=0,method,little}=volume;
   const samples=planes.map(canvas=>{
     canvas.getContext('2d').clearRect(0,0,96,96);

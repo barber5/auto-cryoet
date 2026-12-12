@@ -38,6 +38,7 @@ async function check(){
       const buffer=fixture(mode,endian);
       await load(buffer);
       await wait('1 · 2 · 3   value '+({0:-28,1:-748,2:52.375,6:40052})[mode]);
+      assert.deepEqual(await page.locator('#axes input').evaluateAll(items=>items.map(el=>el.valueAsNumber)),[1,2,3]);
       assert.equal(await page.locator('#contrast').textContent(),'first view range');
       await page.fill('#black','-1');await page.fill('#white','1');await page.click('#apply');
       const center=await page.locator('figure canvas').first().evaluate(c=>c.getContext('2d').getImageData(48,47,1,1).data[0]);

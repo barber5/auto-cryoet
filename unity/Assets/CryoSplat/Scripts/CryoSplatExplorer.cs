@@ -169,6 +169,8 @@ namespace CryoSplat
         public Material lineUnlitTemplate;
 
         [Header("Transfer Function & Volumetric Shading")]
+        [Tooltip("Use per-ray Gaussian footprints for perspective close-ups. May increase overdraw.")]
+        public bool perspectiveFootprints = false;
         [Range(0.05f, 4.0f)] public float opacityGain = 1.25f;
         [Range(0.25f, 3.0f)] public float scaleMultiplier = 0.92f;
         [Range(0.0f, 0.95f)] public float densityMin = 0.24f;
@@ -1407,6 +1409,10 @@ namespace CryoSplat
         {
             GetClipBounds(out Vector3 cMin, out Vector3 cMax);
             _splatMat.SetMatrix("_SplatLocalToWorld", transform.localToWorldMatrix);
+            if (perspectiveFootprints && _cam != null && !_cam.orthographic)
+                _splatMat.EnableKeyword("CRYO_PERSPECTIVE");
+            else
+                _splatMat.DisableKeyword("CRYO_PERSPECTIVE");
             _splatMat.SetFloat("_OpacityGain", opacityGain);
             _splatMat.SetFloat("_ScaleMultiplier", scaleMultiplier);
             _splatMat.SetFloat("_DensityMin", densityMin);
@@ -1583,6 +1589,8 @@ namespace CryoSplat
                     renderStyle = i;
             }
             GUILayout.EndHorizontal();
+
+            perspectiveFootprints = GUILayout.Toggle(perspectiveFootprints, "Perspective footprints (close-ups)");
 
             // Sliders
             GUILayout.Space(4);

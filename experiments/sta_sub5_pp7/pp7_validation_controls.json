@@ -1,0 +1,81 @@
+{
+  "dataset": "CZI 10455 / 25aug25a_Position_101 (PP7 VLP in E. coli)",
+  "annotation_id": "101",
+  "num_particles": 693,
+  "tilts_used": 15,
+  "pixel_a": 1.5,
+  "box_px": 256,
+  "shuffle_seed": 42,
+  "elapsed_s": 227.4,
+  "orientation_delta_from_deposited": {
+    "median_deg": 0.25,
+    "mean_deg": 0.31,
+    "max_deg": 0.851
+  },
+  "opposite_half_detector_overlap": {
+    "valid_patches": 10264,
+    "within_one_box_width_chebyshev_pct": 99.69,
+    "within_one_box_width_euclidean_pct": 99.23
+  },
+  "reconstructions": {
+    "deposited_baseline_shell": {
+      "fsc_0143_a": 6.9,
+      "fsc_0500_a": 8.57,
+      "fsc_at_4p68_a": 0.0231
+    },
+    "published_final_whole_box_unmasked": {
+      "first_fsc_0143_a": 6.34,
+      "last_fsc_0143_a": 4.56,
+      "fsc_0500_a": 8.35,
+      "fsc_at_4p68_a": 0.1197
+    },
+    "published_final_capsid_shell": {
+      "fsc_0143_a": 4.501,
+      "fsc_0500_a": 7.921,
+      "fsc_at_4p68_a": 0.1721
+    },
+    "published_final_chen_envelope": {
+      "fsc_0143_a": 4.434,
+      "fsc_0500_a": 7.729,
+      "fsc_at_4p68_a": 0.2746
+    },
+    "orientation_shuffle_within_half_shell": {
+      "fsc_0143_a": 20.5,
+      "fsc_0500_a": 21.18,
+      "fsc_at_4p68_a": -0.0578
+    }
+  },
+  "symmetry_only_1dwn_unsharpened": {
+    "algebraic_5fold_axis_error": 2.99e-06,
+    "comparisons": {
+      "halfA_original": {
+        "fsc_0143_a": 5.13,
+        "fsc_0500_a": 129.16,
+        "fsc_at_4p68_a": 0.1622,
+        "fsc_0500_below_50a": 9.62,
+        "last_fsc_0143_a": 4.51
+      },
+      "halfB_original": {
+        "fsc_0143_a": 4.88,
+        "fsc_0500_a": 9.96,
+        "fsc_at_4p68_a": 0.1636,
+        "fsc_0500_below_50a": 9.96,
+        "last_fsc_0143_a": 4.66
+      },
+      "mean_original": {
+        "fsc_0143_a": 4.52,
+        "fsc_0500_a": 128.03,
+        "fsc_at_4p68_a": 0.2128,
+        "fsc_0500_below_50a": 8.61,
+        "last_fsc_0143_a": 4.52
+      },
+      "mean_inverted_mirrorZ": {
+        "fsc_0143_a": 25.73,
+        "fsc_0500_a": 128.1,
+        "fsc_at_4p68_a": 0.0425,
+        "fsc_0500_below_50a": 27.37,
+        "last_fsc_0143_a": 7.35
+      }
+    }
+  }
+}
